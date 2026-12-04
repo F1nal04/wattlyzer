@@ -1,11 +1,6 @@
-  :root {
-    --font-display: var(--font-fraunces), Georgia, serif;
-    --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-    --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
-  }
-
+  /* Same single typeface as the landing page and the PWA. */
   body {
-    background: #f5f1ea;
+    background: #fffaf0;
     color: #1a1410;
   }
 
@@ -17,10 +12,9 @@
     border-bottom: 1px solid rgba(26, 20, 16, 0.1);
   }
   .brand {
-    font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     text-decoration: none;
     color: #1a1410;
   }
@@ -30,8 +24,8 @@
     gap: 24px;
   }
   .back-link {
-    font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: 15px;
+    font-weight: 500;
     color: rgba(26, 20, 16, 0.7);
     text-decoration: none;
     transition: color 200ms;
@@ -40,34 +34,34 @@
     color: #1a1410;
   }
   .lang-toggle {
-    display: inline-flex;
-    align-items: center;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 2px;
-    padding: 2px 4px;
-    border-radius: 999px;
-    background: rgba(26, 20, 16, 0.06);
-    border: 1px solid rgba(26, 20, 16, 0.1);
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(26, 20, 16, 0.07);
   }
   .lang-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 4px 6px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: rgba(26, 20, 16, 0.4);
-    font-weight: 700;
-    transition: color 200ms;
+    min-width: 40px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
-    display: inline-block;
+    color: rgba(26, 20, 16, 0.7);
   }
   .lang-btn.active {
+    background: #ffffff;
     color: #1a1410;
+    box-shadow: 0 1px 3px rgba(26, 20, 16, 0.18);
   }
   .lang-sep {
-    color: rgba(26, 20, 16, 0.2);
-    font-size: 10px;
+    display: none;
   }
 
   .wrap {
@@ -77,34 +71,31 @@
   }
 
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.22em;
-    color: rgba(26, 20, 16, 0.55);
-    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: rgba(26, 20, 16, 0.7);
+    font-weight: 600;
     text-transform: uppercase;
   }
 
   h1 {
     margin: 14px 0 6px;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(42px, 6vw, 64px);
-    line-height: 1.0;
-    letter-spacing: -0.03em;
+    font-weight: 600;
+    font-size: clamp(40px, 6vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
     color: #1a1410;
   }
+  /* Emphasis is a lighter tone, never italics. */
   h1 em {
-    font-style: italic;
-    font-weight: 300;
-    opacity: 0.85;
+    font-style: normal;
+    color: rgba(26, 20, 16, 0.45);
   }
 
   .subtitle {
     font-size: 15px;
     color: rgba(26, 20, 16, 0.65);
     margin-top: 10px;
-    font-family: var(--font-sans);
   }
 
   .imp-section {
@@ -118,11 +109,10 @@
 
   .imp-section h2 {
     margin: 0 0 12px;
-    font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
     font-size: 22px;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     color: #1a1410;
   }
   .imp-section p {
@@ -138,10 +128,8 @@
     padding: 32px;
     border-top: 1px solid rgba(26, 20, 16, 0.1);
     text-align: center;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: rgba(26, 20, 16, 0.5);
+    font-size: 14px;
+    color: rgba(26, 20, 16, 0.55);
   }
 
   @media (max-width: 600px) {
