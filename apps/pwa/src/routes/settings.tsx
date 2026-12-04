@@ -100,7 +100,10 @@ function SetGroup({
           background: t.glassBg,
           borderRadius: 20,
           border: `1px solid ${t.glassBd}`,
-          boxShadow: active ? `0 0 0 2px ${t.fg}` : "none",
+          // Drawn inside the card: an outer ring is clipped at the sides by
+          // the scrolling list.
+          outline: active ? `2px solid ${t.fg}` : "none",
+          outlineOffset: -2,
           overflow: "hidden",
         }}
       >

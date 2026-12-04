@@ -143,85 +143,83 @@ export function QuickControls({
     />
   );
 
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: compact ? 14 : 24 }}>
-      {compact ? (
-        <InlineField label={translate("quick.mode")} t={t}>
-          {modeSeg}
-          {modeHint}
-        </InlineField>
-      ) : (
-        <Field label={translate("quick.mode")} t={t}>
-          {modeSeg}
-          {modeHint}
-        </Field>
-      )}
-
-      <Field
-        label={translate("quick.minSolar")}
-        right={
-          <Display t={t}>
-            {translate("unit.kwh", { value: decimal(settings.minKwh / 1000) })}
-          </Display>
-        }
+  const minSolar = (
+    <Field
+      label={translate("quick.minSolar")}
+      right={
+        <Display t={t}>
+          {translate("unit.kwh", { value: decimal(settings.minKwh / 1000) })}
+        </Display>
+      }
+      t={t}
+    >
+      <SkySlider
+        value={settings.minKwh / 1000}
+        min={0.5}
+        max={3.0}
+        step={0.1}
         t={t}
-      >
-        <SkySlider
-          value={settings.minKwh / 1000}
-          min={0.5}
-          max={3.0}
-          step={0.1}
-          t={t}
-          labels={[decimal(0.5), translate("unit.kwh", { value: decimal(3) })]}
-          onChange={(v) => updateSettings({ minKwh: Math.round(v * 1000) })}
-        />
-      </Field>
+        labels={[decimal(0.5), translate("unit.kwh", { value: decimal(3) })]}
+        onChange={(v) => updateSettings({ minKwh: Math.round(v * 1000) })}
+      />
+    </Field>
+  );
 
-      {compact ? (
-        <InlineField label={translate("quick.searchWindow")} t={t}>
-          {windowSeg}
-        </InlineField>
-      ) : (
-        <Field label={translate("quick.searchWindow")} t={t}>
-          {windowSeg}
-        </Field>
-      )}
+  if (compact) {
+    // One grid for all three rows, so the label column is as wide as the
+    // longest label in the active language ("Suchfenster", "Search window")
+    // and both segmented controls start at the same x.
+    return (
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "max-content minmax(0, 1fr)",
+          alignItems: "center",
+          columnGap: 14,
+          rowGap: 14,
+        }}
+      >
+        <InlineLabel t={t}>{translate("quick.mode")}</InlineLabel>
+        <div>
+          {modeSeg}
+          {modeHint}
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>{minSolar}</div>
+        <InlineLabel t={t}>{translate("quick.searchWindow")}</InlineLabel>
+        <div>{windowSeg}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <Field label={translate("quick.mode")} t={t}>
+        {modeSeg}
+        {modeHint}
+      </Field>
+      {minSolar}
+      <Field label={translate("quick.searchWindow")} t={t}>
+        {windowSeg}
+      </Field>
     </div>
   );
 }
 
-function InlineField({
-  label,
-  t,
-  children,
-}: {
-  label: string;
-  t: SkyTheme;
-  children: ReactNode;
-}) {
+// The segmented controls carry their own aria-label, so this is visual only.
+function InlineLabel({ t, children }: { t: SkyTheme; children: ReactNode }) {
   return (
     <div
+      aria-hidden="true"
       style={{
-        display: "grid",
-        gridTemplateColumns: "84px minmax(0, 1fr)",
-        alignItems: "center",
-        gap: 8,
+        fontSize: 12,
+        fontWeight: 600,
+        color: t.fgMute,
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+        whiteSpace: "nowrap",
       }}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          fontSize: 12,
-          fontWeight: 600,
-          color: t.fgMute,
-          letterSpacing: "0.12em",
-          textTransform: "uppercase",
-          lineHeight: 1.2,
-        }}
-      >
-        {label}
-      </div>
-      <div>{children}</div>
+      {children}
     </div>
   );
 }
