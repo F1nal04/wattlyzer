@@ -1,7 +1,11 @@
 import { useId } from "react";
 import type { SkyTheme } from "@wattlyzer/theme";
 import { marketPriceToCentsPerKwh } from "@wattlyzer/core";
-import type { BestSlotMode, SchedulingResult } from "@wattlyzer/core";
+import type {
+  BestSlotMode,
+  SchedulingResult,
+  TopSlotsResult,
+} from "@wattlyzer/core";
 import type { WeatherKind } from "@wattlyzer/core";
 import { SkyClouds, SkySunCloud } from "@/components/sky/clouds";
 import { frostedGlass } from "@/components/sky/glass";
@@ -83,6 +87,37 @@ export function nerdStats(
     : stats;
 }
 
+export interface WindowRow {
+  startTime: Date;
+  productionKwh?: number;
+  priceCentsPerKwh?: number;
+  best: boolean;
+}
+
+// The ranked windows the wide layout lists next to the hero. The list follows
+// the reason the pick was made, so a combined schedule that fell back to the
+// cheapest slot lists prices rather than slots that never reached the solar
+// minimum. Figures are gated on the mode exactly like `nerdStats`.
+export function topWindows(
+  result: SchedulingResult,
+  topSlots: TopSlotsResult | null,
+  mode: BestSlotMode,
+): WindowRow[] {
+  if (!topSlots) return [];
+  const slots =
+    result.reason === "price" ? topSlots.topPriceSlots : topSlots.topSolarSlots;
+  return slots.map((slot) => ({
+    startTime: slot.startTime,
+    productionKwh:
+      mode !== "price-only" ? slot.avgSolarProduction / 1000 : undefined,
+    priceCentsPerKwh:
+      mode !== "solar-only" && slot.avgPrice !== null
+        ? marketPriceToCentsPerKwh(slot.avgPrice)
+        : undefined,
+    best: slot.startTime.getTime() === result.bestTime.getTime(),
+  }));
+}
+
 // Weather-aware hero — sun arcs over the day (apex at noon, centered),
 // moon arcs the reverse way at night, clouds replace the sun when the
 // forecast says so.
@@ -90,25 +125,29 @@ export function SkyHero({
   t,
   hour,
   weather,
+  compact = false,
 }: {
   t: SkyTheme;
   hour: number;
   weather: WeatherKind;
+  /** Short viewport (passport folds): a smaller, higher sun and moon so they
+   *  clear the clock. */
+  compact?: boolean;
 }) {
   const sunArcT = Math.max(0, Math.min(1, (hour - 6) / 12));
   const sunX = 0.12 + sunArcT * 0.76; // 0.12 → 0.5 → 0.88
   const sunY = 1 - Math.sin(Math.PI * sunArcT);
   const showSun = hour >= 6 && hour <= 20;
-  const sunSize = 120;
-  const sunTopPx = 110 + sunY * 50;
+  const sunSize = compact ? 84 : 120;
+  const sunTopPx = compact ? 64 + sunY * 30 : 110 + sunY * 50;
   // Moon arc — reversed: rises at dusk (right), peaks centered at midnight,
   // sets at dawn (left). Mirror of the sun path.
   const moonH = hour < 6 ? hour + 24 : hour; // 21..29
   const moonArcT = Math.max(0, Math.min(1, (moonH - 21) / 8));
   const moonX = 0.88 - moonArcT * 0.76;
   const moonY = 1 - Math.sin(Math.PI * moonArcT);
-  const moonSize = 76;
-  const moonTopPx = 132 + moonY * 50;
+  const moonSize = compact ? 60 : 76;
+  const moonTopPx = compact ? 76 + moonY * 30 : 132 + moonY * 50;
 
   return (
     <>
@@ -166,12 +205,14 @@ export function ClockCluster({
   duration,
   bestSlotMode,
   nerdMode,
+  compact = false,
 }: {
   t: SkyTheme;
   result: SchedulingResult;
   duration: number;
   bestSlotMode: BestSlotMode;
   nerdMode: boolean;
+  compact?: boolean;
 }) {
   // Tick so the countdown and the today/tomorrow label never go stale
   const now = useNow(30_000);
@@ -217,7 +258,7 @@ export function ClockCluster({
       </div>
       <div
         style={{
-          fontSize: 116,
+          fontSize: compact ? 100 : 116,
           fontWeight: 300,
           lineHeight: 1,
           whiteSpace: "nowrap",

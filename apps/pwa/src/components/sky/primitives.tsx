@@ -124,7 +124,17 @@ export function CircleNum({ n, t }: { n: number; t: SkyTheme }) {
 // Full-viewport screen wrapper painted with the theme's sky gradient. The
 // design canvas was a 360x780 phone frame; in the real app the sky fills the
 // viewport and content is capped for desktop.
-export function SkyScreen({ t, children }: { t: SkyTheme; children: ReactNode }) {
+// `wide` lifts the 430px phone cap for the two-column layout (see
+// `useLayout`); everything else keeps the centred phone column.
+export function SkyScreen({
+  t,
+  wide = false,
+  children,
+}: {
+  t: SkyTheme;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div
       style={{
@@ -140,7 +150,7 @@ export function SkyScreen({ t, children }: { t: SkyTheme; children: ReactNode })
         style={{
           position: "relative",
           width: "100%",
-          maxWidth: 430,
+          maxWidth: wide ? 1440 : 430,
           height: "100%",
           margin: "0 auto",
           overflow: "hidden",

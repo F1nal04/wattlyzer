@@ -28,6 +28,11 @@ import {
   solarSettingsSubtitleKey,
 } from "@/components/sky/solar";
 import { SolarPanelsModal } from "@/components/sky/solar-modal";
+import {
+  WIDE_DETAIL_WIDTH,
+  WIDE_MAIN_RIGHT,
+  useLayout,
+} from "@/lib/use-layout";
 import packageJson from "../../package.json";
 
 // One settings row: label left, control right, hairline below unless last.
@@ -63,11 +68,14 @@ function SetGroup({
   title,
   subtitle,
   children,
+  active = false,
   t,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** Wide layout: this group's editor is the one open in the side panel. */
+  active?: boolean;
   t: SkyTheme;
 }) {
   return (
@@ -92,6 +100,7 @@ function SetGroup({
           background: t.glassBg,
           borderRadius: 20,
           border: `1px solid ${t.glassBd}`,
+          boxShadow: active ? `0 0 0 2px ${t.fg}` : "none",
           overflow: "hidden",
         }}
       >
@@ -262,8 +271,13 @@ function SettingsScreen() {
   const now = useNow();
   const { t: translate, decimal, integer } = useI18n();
   const { position } = useGeolocation();
-  const [solarOpen, setSolarOpen] = useState(false);
-  const [shadingOpen, setShadingOpen] = useState(false);
+  const layout = useLayout();
+  // Which editor is open. Narrow: a sheet, or none. Wide: a standing side
+  // panel, so one is always shown and solar is the default.
+  const [editor, setEditor] = useState<"solar" | "shading" | null>(null);
+  const panelEditor = layout.wide ? (editor ?? "solar") : null;
+  const openSolar = () => setEditor("solar");
+  const openShading = () => setEditor("shading");
   // Keep the sky and any in-flight forecast on the values from when this
   // screen opened. Live sheet edits must not refetch solar or rescore slots;
   // home does that when you go back.
@@ -288,8 +302,29 @@ function SettingsScreen() {
   const solarEnabled = settings.solarPanels;
   const canSchedule = solarEnabled || settings.dynamicTariff;
 
+  const solarEditor = (variant: "sheet" | "panel") => (
+    <SolarPanelsModal
+      t={t}
+      value={settings}
+      eyebrow={translate("settings.eyebrow.solar")}
+      onChange={(next) => updateSettings(settingsPatchFromSolar(next, settings))}
+      onClose={() => setEditor(null)}
+      variant={variant}
+    />
+  );
+  const shadingEditor = (variant: "sheet" | "panel") => (
+    <ShadingModal
+      t={t}
+      value={settings}
+      eyebrow={translate("settings.eyebrow.shading")}
+      onChange={updateSettings}
+      onClose={() => setEditor(null)}
+      variant={variant}
+    />
+  );
+
   return (
-    <SkyScreen t={t}>
+    <SkyScreen t={t} wide={layout.wide}>
       <SkyAppBar
         t={t}
         left={
@@ -308,7 +343,7 @@ function SettingsScreen() {
           position: "absolute",
           top: "calc(env(safe-area-inset-top, 0px) + 64px)",
           left: 20,
-          right: 20,
+          right: layout.wide ? WIDE_MAIN_RIGHT : 20,
           bottom: 0,
           overflowY: "auto",
           paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 32px)",
@@ -334,6 +369,7 @@ function SettingsScreen() {
         )}
 
         <SetGroup
+          active={panelEditor === "solar"}
           title={translate("settings.solar.title")}
           subtitle={translate(
             solarSettingsSubtitleKey(solarEnabled, settings.dynamicTariff),
@@ -346,7 +382,7 @@ function SettingsScreen() {
                 label={translate("settings.solar.peakPower")}
                 value={translate("unit.kwp", { value: decimal(settings.kwh) })}
                 t={t}
-                onClick={() => setSolarOpen(true)}
+                onClick={() => openSolar()}
               />
               <SetRow
                 label={translate("settings.solar.azimuth")}
@@ -354,7 +390,7 @@ function SettingsScreen() {
                   value: integer(settings.azimut),
                 })} ${translate(azimuthKey(settings.azimut))}`}
                 t={t}
-                onClick={() => setSolarOpen(true)}
+                onClick={() => openSolar()}
               />
               <SetRow
                 label={translate("settings.solar.tilt")}
@@ -363,7 +399,7 @@ function SettingsScreen() {
                 })}
                 t={t}
                 last
-                onClick={() => setSolarOpen(true)}
+                onClick={() => openSolar()}
               />
             </>
           ) : (
@@ -372,12 +408,16 @@ function SettingsScreen() {
               value={translate("common.off")}
               t={t}
               last
-              onClick={() => setSolarOpen(true)}
+              onClick={() => openSolar()}
             />
           )}
         </SetGroup>
 
-        <SetGroup title={translate("settings.tariffShading.title")} t={t}>
+        <SetGroup
+          active={panelEditor === "shading"}
+          title={translate("settings.tariffShading.title")}
+          t={t}
+        >
           <SetToggleRow
             label={translate("settings.tariff.dynamic")}
             detail={translate("settings.tariff.detail")}
@@ -396,14 +436,14 @@ function SettingsScreen() {
             label={translate("shading.morning.title")}
             value={shadingRowValue("morning", settings, translate)}
             t={t}
-            onClick={() => setShadingOpen(true)}
+            onClick={() => openShading()}
           />
           <SetRow
             label={translate("shading.evening.title")}
             value={shadingRowValue("evening", settings, translate)}
             t={t}
             last
-            onClick={() => setShadingOpen(true)}
+            onClick={() => openShading()}
           />
         </SetGroup>
 
@@ -464,23 +504,23 @@ function SettingsScreen() {
         </div>
       </div>
 
-      {solarOpen && (
-        <SolarPanelsModal
-          t={t}
-          value={settings}
-          eyebrow={translate("settings.eyebrow.solar")}
-          onChange={(next) => updateSettings(settingsPatchFromSolar(next, settings))}
-          onClose={() => setSolarOpen(false)}
-        />
-      )}
-      {shadingOpen && (
-        <ShadingModal
-          t={t}
-          value={settings}
-          eyebrow={translate("settings.eyebrow.shading")}
-          onChange={updateSettings}
-          onClose={() => setShadingOpen(false)}
-        />
+      {layout.wide ? (
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(env(safe-area-inset-top, 0px) + 16px)",
+            bottom: "calc(env(safe-area-inset-bottom, 0px) + 24px)",
+            right: 24,
+            width: `calc(${WIDE_DETAIL_WIDTH} - 24px)`,
+          }}
+        >
+          {panelEditor === "shading" ? shadingEditor("panel") : solarEditor("panel")}
+        </div>
+      ) : (
+        <>
+          {editor === "solar" && solarEditor("sheet")}
+          {editor === "shading" && shadingEditor("sheet")}
+        </>
       )}
     </SkyScreen>
   );

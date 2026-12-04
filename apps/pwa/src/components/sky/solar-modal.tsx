@@ -1,5 +1,8 @@
 import { type SkyTheme } from "@wattlyzer/theme";
-import { SkyEditSheet } from "@/components/sky/edit-sheet";
+import {
+  SkyEditSheet,
+  type EditSheetVariant,
+} from "@/components/sky/edit-sheet";
 import { Display, Field, SkySlider } from "@/components/sky/primitives";
 import { ObSwitchRow, azimuthKey } from "@/components/sky/rows";
 import type { SolarSettings } from "@/components/sky/solar";
@@ -13,12 +16,14 @@ export function SolarPanelsModal({
   eyebrow,
   onChange,
   onClose,
+  variant,
 }: {
   t: SkyTheme;
   value: SolarSettings;
   eyebrow?: string;
   onChange: (next: SolarSettings) => void;
   onClose: () => void;
+  variant?: EditSheetVariant;
 }) {
   const { t: translate, decimal, integer } = useI18n();
   const set = (patch: Partial<SolarSettings>) =>
@@ -43,6 +48,7 @@ export function SolarPanelsModal({
         ),
       })}
       onClose={onClose}
+      variant={variant}
     >
       <ObSwitchRow
         t={t}
