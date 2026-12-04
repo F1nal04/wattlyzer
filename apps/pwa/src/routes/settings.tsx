@@ -36,8 +36,8 @@ const rowStyle = (t: SkyTheme, last?: boolean): CSSProperties => ({
   justifyContent: "space-between",
   alignItems: "center",
   gap: 12,
-  padding: "13px 16px",
-  fontSize: 14,
+  padding: "15px 16px",
+  fontSize: 16,
   borderBottom: last ? "none" : `1px solid ${t.rule}`,
 });
 
@@ -71,39 +71,46 @@ function SetGroup({
   t: SkyTheme;
 }) {
   return (
-    <div style={{ marginBottom: 22 }}>
-      <div
+    <section style={{ marginBottom: 28 }}>
+      <h2
         style={{
+          margin: "0 0 8px 4px",
           fontSize: 13,
           fontWeight: 600,
           letterSpacing: "0.12em",
           textTransform: "uppercase",
           color: t.fgDim,
-          marginLeft: 4,
         }}
       >
         {title}
-      </div>
-      {subtitle && (
-        <div style={{ fontSize: 12.5, color: t.fgDim, marginTop: 4, marginLeft: 4, marginBottom: 10 }}>
-          {subtitle}
-        </div>
-      )}
+      </h2>
       <div
         style={{
           // Safari can defer or stale-cache backdrop-filter layers in this
           // scroll view. The translucent fill keeps the glass appearance
           // without making the settings content depend on a later repaint.
           background: t.glassBg,
-          borderRadius: 18,
+          borderRadius: 20,
           border: `1px solid ${t.glassBd}`,
           overflow: "hidden",
-          marginTop: subtitle ? 0 : 10,
         }}
       >
+        {subtitle && (
+          <div
+            style={{
+              padding: "14px 16px",
+              fontSize: 14,
+              lineHeight: 1.4,
+              color: t.fgDim,
+              borderBottom: `1px solid ${t.rule}`,
+            }}
+          >
+            {subtitle}
+          </div>
+        )}
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -163,8 +170,8 @@ function SetToggleRow({
         <div style={{ fontWeight: 500, color: t.fg, whiteSpace: "nowrap" }}>{label}</div>
         <div
           style={{
-            fontSize: 12.5,
-            color: t.fgMute,
+            fontSize: 13,
+            color: t.fgDim,
             marginTop: 2,
             // Let long descriptions (e.g. the Dark mode hint) wrap instead of
             // overflowing the minWidth:0 column and running under the switch.
@@ -199,8 +206,8 @@ function SetControlRow({
         {detail && (
           <div
             style={{
-              fontSize: 12.5,
-              color: t.fgMute,
+              fontSize: 13,
+              color: t.fgDim,
               marginTop: 2,
               overflowWrap: "anywhere",
             }}
@@ -285,8 +292,6 @@ function SettingsScreen() {
     <SkyScreen t={t}>
       <SkyAppBar
         t={t}
-        title={translate("settings.title")}
-        subtle={translate("settings.subtitle")}
         left={
           <SkyIconBtn
             t={t}
@@ -301,15 +306,27 @@ function SettingsScreen() {
       <div
         style={{
           position: "absolute",
-          top: "calc(env(safe-area-inset-top, 0px) + 76px)",
-          left: 24,
-          right: 24,
+          top: "calc(env(safe-area-inset-top, 0px) + 64px)",
+          left: 20,
+          right: 20,
           bottom: 0,
           overflowY: "auto",
           paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 32px)",
           WebkitOverflowScrolling: "touch",
         }}
       >
+        <h1
+          style={{
+            margin: "8px 0 28px",
+            fontSize: 34,
+            fontWeight: 600,
+            letterSpacing: "-0.03em",
+            color: t.fg,
+          }}
+        >
+          {translate("settings.title")}
+        </h1>
+
         {!canSchedule && (
           <div style={{ marginBottom: 22 }}>
             <NothingToSchedule t={t} />
@@ -360,7 +377,7 @@ function SettingsScreen() {
           )}
         </SetGroup>
 
-        <SetGroup title={translate("settings.tariff.title")} t={t}>
+        <SetGroup title={translate("settings.tariffShading.title")} t={t}>
           <SetToggleRow
             label={translate("settings.tariff.dynamic")}
             detail={translate("settings.tariff.detail")}
@@ -374,15 +391,7 @@ function SettingsScreen() {
               });
             }}
             t={t}
-            last
           />
-        </SetGroup>
-
-        <SetGroup
-          title={translate("settings.shading.title")}
-          subtitle={translate("settings.shading.subtitle")}
-          t={t}
-        >
           <SetRow
             label={translate("shading.morning.title")}
             value={shadingRowValue("morning", settings, translate)}
@@ -417,7 +426,6 @@ function SettingsScreen() {
           />
           <SetControlRow
             label={translate("settings.language.title")}
-            detail={translate("settings.language.detail")}
             control={<LanguageSwitch t={t} />}
             t={t}
             last

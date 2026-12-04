@@ -6,7 +6,7 @@ import {
 import {
   Display,
   Field,
-  SearchWindowChips,
+  SearchWindowSeg,
   SkyModeSeg,
   SkySlider,
   useEscapeKey,
@@ -35,33 +35,32 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
       {/* scrim over the dimmed home */}
       <div
         onClick={onClose}
-        style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.28)" }}
+        style={{ position: "absolute", inset: 0, background: "rgba(26,20,16,0.32)" }}
       />
 
-      {/* sheet — same theme palette as home */}
+      {/* sheet — a flat fill from the theme's page colour, filter-free */}
       <div
         style={{
           position: "absolute",
           left: 0,
           right: 0,
           bottom: 0,
-          background: `linear-gradient(180deg, ${t.sky[1]} 0%, ${t.sky[2]} 100%)`,
+          background: t.pageBg[1],
           color: t.fg,
-          borderRadius: "32px 32px 0 0",
-          padding: "12px 24px calc(env(safe-area-inset-bottom, 0px) + 36px)",
-          boxShadow: "0 -24px 60px rgba(0,0,0,0.35)",
-          borderTop: `1px solid ${t.glassBd}`,
+          borderRadius: "28px 28px 0 0",
+          padding: "10px 20px calc(env(safe-area-inset-bottom, 0px) + 40px)",
+          boxShadow: "0 -16px 40px rgba(0,0,0,0.2)",
           animation: "sky-sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <div
           style={{
-            width: 44,
-            height: 5,
-            borderRadius: 999,
+            width: 36,
+            height: 4,
+            borderRadius: 2,
             background:
               t.mode === "dark" ? "rgba(255,255,255,0.3)" : "rgba(26,20,16,0.18)",
-            margin: "4px auto 14px",
+            margin: "0 auto 18px",
           }}
         />
 
@@ -70,30 +69,33 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            marginBottom: 18,
+            marginBottom: 24,
           }}
         >
-          <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-0.025em" }}>
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
             {translate("quick.title")}
-          </div>
+          </h2>
           <button
+            type="button"
             onClick={onClose}
             style={{
-              background: "transparent",
+              height: 44,
+              padding: "0 18px",
+              borderRadius: 999,
               border: "none",
               cursor: "pointer",
-              fontSize: 14,
-              color: t.fg,
-              fontWeight: 700,
-              padding: 4,
-              fontFamily: FONT_SANS,
+              background: t.fg,
+              color: t.mode === "dark" ? "#1a1410" : "#fff8e7",
+              fontFamily: "inherit",
+              fontSize: 15,
+              fontWeight: 600,
             }}
           >
             {translate("common.done")}
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <Field label={translate("quick.mode")} t={t}>
             <SkyModeSeg
               value={settings.bestSlotMode}
@@ -131,13 +133,13 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
               max={3.0}
               step={0.1}
               t={t}
-              labels={[0.5, 1.0, 1.5, 2.0, 2.5, 3.0].map((v) => decimal(v))}
+              labels={[decimal(0.5), translate("unit.kwh", { value: decimal(3) })]}
               onChange={(v) => updateSettings({ minKwh: Math.round(v * 1000) })}
             />
           </Field>
 
           <Field label={translate("quick.searchWindow")} t={t}>
-            <SearchWindowChips
+            <SearchWindowSeg
               value={prefs.searchWindow}
               t={t}
               onChange={(v) => updatePrefs({ searchWindow: v })}

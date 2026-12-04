@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
+import type { SkyTheme } from "@wattlyzer/theme";
+import { segButtonStyle, segTrackStyle } from "@/components/sky/primitives";
 import { LOCALES, localeOptions, type Locale } from "@wattlyzer/i18n";
 import { setLocale, useLocale } from "@/lib/locale";
 import { useI18n } from "@/lib/i18n";
@@ -23,15 +24,7 @@ export function LanguageSwitch({ t }: { t: SkyTheme }) {
     <div
       role="radiogroup"
       aria-label={translate("language.label")}
-      style={{
-        display: "flex",
-        gap: 6,
-        padding: 4,
-        background:
-          t.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(26,20,16,0.05)",
-        borderRadius: 12,
-        border: `1px solid ${t.glassBd}`,
-      }}
+      style={{ ...segTrackStyle(t, LOCALES.length), padding: 3, borderRadius: 12 }}
     >
       {localeOptions(active).map(({ locale, name, short, active: selected }) => {
         return (
@@ -60,21 +53,11 @@ export function LanguageSwitch({ t }: { t: SkyTheme }) {
               }
             }}
             style={{
-              border: "none",
-              cursor: "pointer",
-              padding: "7px 14px",
+              ...segButtonStyle(t, selected),
+              height: 34,
+              padding: "0 14px",
               borderRadius: 9,
-              fontFamily: FONT_SANS,
-              fontSize: 12.5,
-              fontWeight: 600,
-              letterSpacing: "0.04em",
-              background: selected
-                ? t.mode === "dark"
-                  ? "rgba(255,255,255,0.92)"
-                  : "#fff"
-                : "transparent",
-              color: selected ? "#1a1410" : t.fgDim,
-              boxShadow: selected ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
+              fontSize: 14,
             }}
           >
             {short}

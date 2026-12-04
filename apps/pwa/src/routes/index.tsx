@@ -207,6 +207,7 @@ function HomeScreen() {
   const appBar = (
     <SkyAppBar
       t={t}
+      title={translate("app.title")}
       left={
         <SkyIconBtn
           t={t}

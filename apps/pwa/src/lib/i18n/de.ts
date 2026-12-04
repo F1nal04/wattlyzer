@@ -98,7 +98,6 @@ export const de: Record<MessageKey, string> = {
 
   // ── Settings ───────────────────────────────────────────────
   "settings.title": "Einstellungen",
-  "settings.subtitle": "DEINE SOLARANLAGE",
   "settings.solar.title": "Solaranlage",
   "settings.solar.subtitle.on":
     "Dient der Ertragsschätzung für dein Dach.",
@@ -108,11 +107,9 @@ export const de: Record<MessageKey, string> = {
   "settings.solar.azimuth": "Ausrichtung",
   "settings.solar.tilt": "Neigung",
   "settings.solar.status": "Status",
-  "settings.tariff.title": "Tarif",
+  "settings.tariffShading.title": "Tarif & Verschattung",
   "settings.tariff.dynamic": "Dynamischer Tarif",
   "settings.tariff.detail": "Stündlicher Spotpreis (z. B. Tibber, aWATTar)",
-  "settings.shading.title": "Verschattung",
-  "settings.shading.subtitle": "Gleicht Bäume, Nachbargebäude usw. aus.",
   "settings.appearance.title": "Darstellung",
   "settings.appearance.darkMode": "Dunkelmodus",
   "settings.appearance.darkModeDetail":
@@ -121,8 +118,6 @@ export const de: Record<MessageKey, string> = {
   "settings.appearance.nerdModeDetail":
     "Durchschnittliche Erzeugung und Preis hinter der Empfehlung anzeigen",
   "settings.language.title": "Sprache",
-  "settings.language.detail":
-    "Folgt deinem Browser, bis du hier eine Sprache wählst.",
   "settings.more.title": "Mehr",
   "settings.more.privacy": "Datenschutz",
   "settings.more.legal": "Impressum",
