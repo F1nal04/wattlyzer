@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FONT_DISPLAY, FONT_MONO, FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
+import { FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
 import { frostedGlass } from "@/components/sky/glass";
 import { useEscapeKey } from "@/components/sky/primitives";
 import { useI18n } from "@/lib/i18n";
@@ -85,9 +85,9 @@ export function SkyEditSheet({
             {eyebrow && (
               <div
                 style={{
-                  fontFamily: FONT_MONO,
-                  fontSize: 11,
-                  letterSpacing: "0.22em",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  letterSpacing: "0.12em",
                   color: t.fgMute,
                   textTransform: "uppercase",
                   marginBottom: 6,
@@ -98,10 +98,10 @@ export function SkyEditSheet({
             )}
             <div
               style={{
-                fontFamily: FONT_DISPLAY,
                 fontSize: 26,
+                fontWeight: 600,
                 lineHeight: 1.05,
-                letterSpacing: "-0.015em",
+                letterSpacing: "-0.025em",
                 color: t.fg,
               }}
             >

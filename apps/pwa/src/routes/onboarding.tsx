@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  FONT_DISPLAY,
-  FONT_MONO,
   FONT_SANS,
   skyTheme,
   type SkyTheme,
@@ -87,7 +85,6 @@ function ObFrame({
                 t={t}
                 label={translate("common.back")}
                 onClick={onBack}
-                blurBackdrop={false}
               >
                 <WIcon name="back" />
               </SkyIconBtn>
@@ -243,9 +240,9 @@ function ObWelcome({ t, onNext }: { t: SkyTheme; onNext: () => void }) {
       >
         <div
           style={{
-            fontFamily: FONT_MONO,
-            fontSize: 12,
-            letterSpacing: "0.32em",
+            fontSize: 12.5,
+            fontWeight: 600,
+            letterSpacing: "0.12em",
             color: t.fgMute,
             marginBottom: 14,
             textTransform: "uppercase",
@@ -255,11 +252,10 @@ function ObWelcome({ t, onNext }: { t: SkyTheme; onNext: () => void }) {
         </div>
         <div
           style={{
-            fontFamily: FONT_DISPLAY,
-            fontWeight: 400,
+            fontWeight: 600,
             fontSize: 40,
             lineHeight: 1.05,
-            letterSpacing: "-0.02em",
+            letterSpacing: "-0.025em",
             color: t.fg,
           }}
         >
@@ -292,9 +288,8 @@ function ObWelcome({ t, onNext }: { t: SkyTheme; onNext: () => void }) {
           right: 0,
           bottom: "calc(env(safe-area-inset-bottom, 0px) + 36px)",
           textAlign: "center",
-          fontSize: 12,
+          fontSize: 12.5,
           color: t.fgMute,
-          fontFamily: FONT_MONO,
           letterSpacing: "0.1em",
         }}
       >
@@ -574,9 +569,9 @@ function ObDone({
       >
         <div
           style={{
-            fontFamily: FONT_MONO,
-            fontSize: 11.5,
-            letterSpacing: "0.28em",
+            fontSize: 12.5,
+            fontWeight: 600,
+            letterSpacing: "0.12em",
             color: t.fgMute,
             marginBottom: 10,
             textTransform: "uppercase",
@@ -586,10 +581,10 @@ function ObDone({
         </div>
         <div
           style={{
-            fontFamily: FONT_DISPLAY,
             fontSize: 36,
+            fontWeight: 600,
             lineHeight: 1.05,
-            letterSpacing: "-0.015em",
+            letterSpacing: "-0.025em",
             color: t.fg,
           }}
         >

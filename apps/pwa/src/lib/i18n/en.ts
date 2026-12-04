@@ -3,7 +3,7 @@
 // forgotten translation is a type error, not a runtime fallback.
 //
 // `{name}` placeholders are substituted with already-formatted values.
-// Templates whose slots carry rich content (bold / italic) are rendered
+// Templates whose slots carry rich content (bold / emphasised) are rendered
 // through `useRich`, which is why the emphasised words live in their own
 // keys — German rarely emphasises the same position as English.
 export const en = {
@@ -46,11 +46,9 @@ export const en = {
   // ── Home ───────────────────────────────────────────────────
   "home.bestTimeToday": "Best time today",
   "home.bestTimeTomorrow": "Best time tomorrow",
-  "home.startsIn": "Starts in",
-  "home.now": "now",
-  "home.showStartTime": "Show start time",
-  "home.showTimeRemaining": "Show time remaining until start",
-  "home.runSummary": "{range} · {hours}h run",
+  // {countdown} is the already-formatted "3h 38m" built from unit.hours/minutes
+  "home.runSummary": "{range} · in {countdown}",
+  "home.runSummaryNow": "{range} · starts now",
   "home.reason.solar": "Catches the most sun",
   "home.reason.price": "Cheapest window",
   "home.runFor": "Run for",

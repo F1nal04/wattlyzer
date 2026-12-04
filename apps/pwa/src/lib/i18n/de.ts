@@ -42,11 +42,8 @@ export const de: Record<MessageKey, string> = {
   // ── Home ───────────────────────────────────────────────────
   "home.bestTimeToday": "Beste Zeit heute",
   "home.bestTimeTomorrow": "Beste Zeit morgen",
-  "home.startsIn": "Startet in",
-  "home.now": "jetzt",
-  "home.showStartTime": "Startzeit anzeigen",
-  "home.showTimeRemaining": "Verbleibende Zeit bis zum Start anzeigen",
-  "home.runSummary": "{range} · {hours} h Laufzeit",
+  "home.runSummary": "{range} · in {countdown}",
+  "home.runSummaryNow": "{range} · startet jetzt",
   "home.reason.solar": "Fängt die meiste Sonne",
   "home.reason.price": "Günstigstes Fenster",
   "home.runFor": "Laufzeit",

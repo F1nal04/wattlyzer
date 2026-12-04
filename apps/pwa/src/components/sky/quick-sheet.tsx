@@ -1,4 +1,4 @@
-import { FONT_DISPLAY, FONT_MONO, FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
+import { FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
 import { usePrefs, useSettings } from "@/lib/settings";
 import {
   solarModeUnavailableHintKey,
@@ -73,7 +73,7 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
             marginBottom: 18,
           }}
         >
-          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 24, letterSpacing: "-0.01em" }}>
+          <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-0.025em" }}>
             {translate("quick.title")}
           </div>
           <button
@@ -105,10 +105,9 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
             {modeHintKey && (
               <div
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 12.5,
                   color: t.fgMute,
-                  fontFamily: FONT_MONO,
-                  letterSpacing: "0.04em",
+                  letterSpacing: "0.02em",
                   marginTop: 8,
                 }}
               >

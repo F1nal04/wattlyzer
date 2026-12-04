@@ -1,24 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
-import {
-  FONT_DISPLAY,
-  FONT_MONO,
-  FONT_SANS,
-  type SkyTheme,
-} from "@wattlyzer/theme";
+import { useId } from "react";
+import type { SkyTheme } from "@wattlyzer/theme";
 import { marketPriceToCentsPerKwh } from "@wattlyzer/core";
 import type { BestSlotMode, SchedulingResult } from "@wattlyzer/core";
 import type { WeatherKind } from "@wattlyzer/core";
 import { SkyClouds, SkySunCloud } from "@/components/sky/clouds";
 import { frostedGlass } from "@/components/sky/glass";
-import { SkySlider } from "@/components/sky/primitives";
 import { useI18n } from "@/lib/i18n";
 import { Em } from "@/lib/i18n/rich";
 import { useNow } from "@/lib/use-now";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-// Breathing room kept either side of the big clock when it has to shrink.
-const CLOCK_GUTTER = 12;
+const DURATIONS = [1, 2, 3, 4, 5] as const;
 
 export function formatClock(d: Date) {
   return { hours: pad2(d.getHours()), minutes: pad2(d.getMinutes()) };
@@ -166,7 +159,7 @@ export function SkyHero({
   );
 }
 
-// Centered clock cluster — label, big Fraunces time, range, reason chip
+// Centered clock cluster — label, big time, range with countdown, reason
 export function ClockCluster({
   t,
   result,
@@ -180,42 +173,24 @@ export function ClockCluster({
   bestSlotMode: BestSlotMode;
   nerdMode: boolean;
 }) {
-  const [showCountdown, setShowCountdown] = useState(false);
   // Tick so the countdown and the today/tomorrow label never go stale
   const now = useNow(30_000);
   const { t: translate, decimal } = useI18n();
   const stats = nerdMode ? nerdStats(result, bestSlotMode) : null;
   const clock = formatClock(result.bestTime);
   const countdown = countdownParts(result.bestTime, now);
-  const started = showCountdown && hasStarted(countdown);
-  const countdownHours =
+  const countdownText = [
     countdown.hours > 0
       ? translate("unit.hours", { value: countdown.hours })
-      : "";
-  const countdownMinutes = translate("unit.minutes", {
-    value: countdown.minutes,
-  });
+      : null,
+    translate("unit.minutes", { value: countdown.minutes }),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const range = formatRange(result.bestTime, duration);
   const dayLabel = isSameLocalDay(result.bestTime, now)
     ? translate("home.bestTimeToday")
     : translate("home.bestTimeTomorrow");
-
-  // Shrink-to-fit guard: the font size never changes between clock and
-  // countdown — only if the text physically can't fit (German's "4 h 39 min"
-  // is far wider than English's "4h 39m") is it scaled down just enough.
-  const textRef = useRef<HTMLSpanElement>(null);
-  const [fit, setFit] = useState(1);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = textRef.current;
-      const box = el?.parentElement;
-      if (!el || !box) return;
-      const avail = box.clientWidth - CLOCK_GUTTER;
-      setFit(el.scrollWidth > avail ? avail / el.scrollWidth : 1);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [showCountdown, countdownHours, countdownMinutes]);
 
   return (
     <div
@@ -231,117 +206,63 @@ export function ClockCluster({
       <div
         style={{
           fontSize: 13,
-          letterSpacing: "0.18em",
+          letterSpacing: "0.12em",
           textTransform: "uppercase",
           color: t.fgDim,
-          fontWeight: 500,
-          marginBottom: 14,
+          fontWeight: 600,
+          marginBottom: 6,
         }}
       >
-        {showCountdown ? (started ? dayLabel : translate("home.startsIn")) : dayLabel}
+        {dayLabel}
       </div>
-      <button
-        type="button"
-        onClick={() => setShowCountdown((v) => !v)}
-        aria-label={
-          showCountdown
-            ? translate("home.showStartTime")
-            : translate("home.showTimeRemaining")
-        }
+      <div
         style={{
-          display: "block",
-          width: "100%",
-          padding: 0,
-          margin: 0,
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          textAlign: "center",
-          fontFamily: FONT_DISPLAY,
-          fontWeight: 400,
-          fontSize: 124,
-          lineHeight: 0.9,
+          fontSize: 116,
+          fontWeight: 300,
+          lineHeight: 1,
           whiteSpace: "nowrap",
-          letterSpacing: "-0.04em",
+          letterSpacing: "-0.05em",
           color: t.fg,
           fontVariantNumeric: "tabular-nums",
           textShadow: t.mode === "dark" ? "0 2px 24px rgba(0,0,0,0.35)" : "none",
         }}
       >
-        <span
-          ref={textRef}
-          style={{
-            display: "inline-block",
-            // Anchored left, not centred: a nowrap inline-block wider than
-            // its line box has no free space for `text-align: center` to
-            // distribute, so it sits flush at the line start and spills to
-            // the right. Scaling about its own centre therefore leaves the
-            // text still overflowing. Scale from the left edge it is
-            // actually pinned to, then re-centre by half the gutter.
-            transform:
-              fit < 1
-                ? `translateX(${CLOCK_GUTTER / 2}px) scale(${fit})`
-                : undefined,
-            transformOrigin: "left center",
-          }}
-        >
-        {showCountdown ? (
-          started ? (
-            <Em>
-              {translate("home.now")}
-            </Em>
-          ) : (
-            <>
-              {countdownHours && <>{countdownHours}{"\u2009"}</>}
-              <Em opacity={0.7}>
-                {countdownMinutes}
-              </Em>
-            </>
-          )
-        ) : (
-          <>
-            {clock.hours}
-            <Em opacity={0.7}>
-              :{clock.minutes}
-            </Em>
-          </>
-        )}
-        </span>
-      </button>
-      <div style={{ marginTop: 14, fontSize: 16, color: t.fgDim, fontWeight: 500 }}>
-        {translate("home.runSummary", {
-          range: formatRange(result.bestTime, duration),
-          hours: duration,
-        })}
+        {clock.hours}
+        <Em opacity={0.5}>:{clock.minutes}</Em>
       </div>
-      <div style={{ marginTop: 18, display: "flex", justifyContent: "center" }}>
-        <div
+      <div style={{ marginTop: 12, fontSize: 17, color: t.fg, fontWeight: 500 }}>
+        {hasStarted(countdown)
+          ? translate("home.runSummaryNow", { range })
+          : translate("home.runSummary", { range, countdown: countdownText })}
+      </div>
+      <div
+        style={{
+          marginTop: 10,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          fontSize: 15,
+          fontWeight: 500,
+          color: t.fgDim,
+        }}
+      >
+        <span
+          aria-hidden="true"
           style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "10px 18px",
-            borderRadius: 999,
-            background: t.chipBg,
-            ...frostedGlass(8),
-            fontSize: 14,
-            fontWeight: 600,
-            color: t.fg,
-            border: `1px solid ${t.chipBd}`,
+            width: 8,
+            height: 8,
+            borderRadius: "50%",
+            background:
+              result.reason === "solar"
+                ? t.mode === "light"
+                  ? t.sunOuter
+                  : t.sunMid
+                : t.saves,
           }}
-        >
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              background: result.reason === "solar" ? t.sunMid : t.saves,
-            }}
-          />
-          {result.reason === "solar"
-            ? translate("home.reason.solar")
-            : translate("home.reason.price")}
-        </div>
+        />
+        {result.reason === "solar"
+          ? translate("home.reason.solar")
+          : translate("home.reason.price")}
       </div>
       {stats && (
         <div
@@ -403,12 +324,11 @@ export function ClockStatus({
     >
       <div
         style={{
-          fontSize: 12,
-          letterSpacing: "0.18em",
+          fontSize: 13,
+          letterSpacing: "0.12em",
           textTransform: "uppercase",
-          color: t.fgMute,
-          fontWeight: 500,
-          fontFamily: FONT_MONO,
+          color: t.fgDim,
+          fontWeight: 600,
           marginBottom: 16,
         }}
       >
@@ -416,10 +336,10 @@ export function ClockStatus({
       </div>
       <div
         style={{
-          fontFamily: FONT_DISPLAY,
           fontSize: 30,
+          fontWeight: 600,
           lineHeight: 1.15,
-          letterSpacing: "-0.015em",
+          letterSpacing: "-0.025em",
           color: t.fg,
         }}
       >
@@ -441,7 +361,8 @@ export function ClockStatus({
   );
 }
 
-// Bottom glass dock with the duration slider
+// Bottom glass dock: the run length as five buttons — the home screen's one
+// frosted surface.
 export function DurationDock({
   t,
   duration,
@@ -452,60 +373,71 @@ export function DurationDock({
   onChange: (value: number) => void;
 }) {
   const { t: translate } = useI18n();
-  const hourLabel = (value: number) => translate("unit.hours", { value });
+  const labelId = useId();
   return (
     <div
       style={{
         position: "absolute",
-        left: 24,
-        right: 24,
+        left: 20,
+        right: 20,
         bottom: "calc(env(safe-area-inset-bottom, 0px) + 32px)",
-        padding: "20px 22px",
+        padding: 18,
         background: t.glassBg,
         ...frostedGlass(14),
-        borderRadius: 28,
+        borderRadius: 24,
         border: `1px solid ${t.glassBd}`,
       }}
     >
       <div
+        id={labelId}
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 12,
+          fontSize: 13,
+          fontWeight: 600,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          color: t.fgDim,
+          marginBottom: 12,
         }}
       >
-        <div
-          style={{
-            fontSize: 13,
-            color: t.fgDim,
-            fontWeight: 500,
-            whiteSpace: "nowrap",
-          }}
-        >
-          {translate("home.runFor")}
-        </div>
-        <div
-          style={{
-            fontFamily: FONT_SANS,
-            fontSize: 16,
-            fontWeight: 600,
-            color: t.fg,
-            whiteSpace: "nowrap",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          {hourLabel(duration)}
-        </div>
+        {translate("home.runFor")}
       </div>
-      <SkySlider
-        value={duration}
-        min={1}
-        max={5}
-        t={t}
-        labels={[1, 2, 3, 4, 5].map(hourLabel)}
-        onChange={onChange}
-      />
+      <div
+        role="group"
+        aria-labelledby={labelId}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+          gap: 6,
+        }}
+      >
+        {DURATIONS.map((value) => {
+          const active = value === duration;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(value)}
+              style={{
+                height: 44,
+                padding: 0,
+                borderRadius: 14,
+                fontFamily: "inherit",
+                fontSize: 16,
+                fontWeight: 600,
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+                cursor: "pointer",
+                border: `1px solid ${active ? t.fg : t.rule}`,
+                background: active ? t.fg : "transparent",
+                color: active ? (t.mode === "dark" ? "#1a1410" : "#fff8e7") : t.fg,
+              }}
+            >
+              {translate("unit.hours", { value })}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

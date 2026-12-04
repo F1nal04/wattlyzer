@@ -1,8 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  FONT_DISPLAY,
-  FONT_MONO,
   skyTheme,
   type SkyTheme,
 } from "@wattlyzer/theme";
@@ -76,17 +74,18 @@ function SetGroup({
     <div style={{ marginBottom: 22 }}>
       <div
         style={{
-          fontFamily: FONT_DISPLAY,
-          fontSize: 22,
-          fontWeight: 400,
-          letterSpacing: "-0.01em",
-          color: t.fg,
+          fontSize: 13,
+          fontWeight: 600,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          color: t.fgDim,
+          marginLeft: 4,
         }}
       >
         {title}
       </div>
       {subtitle && (
-        <div style={{ fontSize: 12.5, color: t.fgDim, marginTop: 2, marginBottom: 10 }}>
+        <div style={{ fontSize: 12.5, color: t.fgDim, marginTop: 4, marginLeft: 4, marginBottom: 10 }}>
           {subtitle}
         </div>
       )}
@@ -129,9 +128,10 @@ function SetRow({
       <span style={{ color: t.fg, fontWeight: 500, whiteSpace: "nowrap" }}>{label}</span>
       <span
         style={{
-          color: t.fgDim,
-          fontFamily: FONT_MONO,
-          fontSize: 12.5,
+          color: t.fg,
+          fontSize: 14,
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
           whiteSpace: "nowrap",
           textAlign: "right",
         }}
@@ -163,9 +163,8 @@ function SetToggleRow({
         <div style={{ fontWeight: 500, color: t.fg, whiteSpace: "nowrap" }}>{label}</div>
         <div
           style={{
-            fontSize: 11.5,
+            fontSize: 12.5,
             color: t.fgMute,
-            fontFamily: FONT_MONO,
             marginTop: 2,
             // Let long descriptions (e.g. the Dark mode hint) wrap instead of
             // overflowing the minWidth:0 column and running under the switch.
@@ -200,9 +199,8 @@ function SetControlRow({
         {detail && (
           <div
             style={{
-              fontSize: 11.5,
+              fontSize: 12.5,
               color: t.fgMute,
-              fontFamily: FONT_MONO,
               marginTop: 2,
               overflowWrap: "anywhere",
             }}
@@ -294,7 +292,6 @@ function SettingsScreen() {
             t={t}
             label={translate("common.back")}
             onClick={() => navigate({ to: "/" })}
-            blurBackdrop={false}
           >
             <WIcon name="back" />
           </SkyIconBtn>
@@ -449,10 +446,9 @@ function SettingsScreen() {
         <div
           style={{
             marginTop: 18,
-            fontSize: 11,
+            fontSize: 12,
             color: t.fgMute,
-            fontFamily: FONT_MONO,
-            letterSpacing: "0.06em",
+            letterSpacing: "0.02em",
             textAlign: "center",
           }}
         >

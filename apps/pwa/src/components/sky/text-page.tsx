@@ -49,7 +49,7 @@ export function TextPage({
   children,
 }: {
   eyebrow: string;
-  // A node, not a string + italic pair: the emphasised fragment sits
+  // A node, not a string + emphasis pair: the emphasised fragment sits
   // wherever the translation puts it.
   title: ReactNode;
   lede: string;
