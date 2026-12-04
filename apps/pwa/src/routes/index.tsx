@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { weatherQueryOptions } from "@/lib/queries";
-import { FONT_MONO, skyTheme } from "@wattlyzer/theme";
+import { skyTheme } from "@wattlyzer/theme";
 import { usePrefs, useSettings } from "@/lib/settings";
 import { useGeolocation, useScheduling } from "@/lib/use-scheduling";
 import { useNow } from "@/lib/use-now";
@@ -207,6 +207,7 @@ function HomeScreen() {
   const appBar = (
     <SkyAppBar
       t={t}
+      title={translate("app.title")}
       left={
         <SkyIconBtn
           t={t}
@@ -248,9 +249,9 @@ function HomeScreen() {
                   right: 24,
                   bottom: "calc(env(safe-area-inset-bottom, 0px) + 152px)",
                   textAlign: "center",
-                  fontSize: 10.5,
-                  fontFamily: FONT_MONO,
-                  letterSpacing: "0.08em",
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.02em",
                   color: t.fgMute,
                   textTransform: "uppercase",
                 }}

@@ -2,8 +2,6 @@
 // Returns sky gradient + readable foreground colors for a given local hour.
 
 export const FONT_SANS = '"DM Sans", system-ui, sans-serif';
-export const FONT_DISPLAY = '"Fraunces", Georgia, serif';
-export const FONT_MONO = '"JetBrains Mono", ui-monospace, monospace';
 
 export type SkyTheme = {
   name: "night" | "dawn" | "midday" | "sunset" | "dusk";

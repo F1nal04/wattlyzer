@@ -18,7 +18,7 @@ import { UpdatePrompt } from "@/components/sky/update-prompt";
 import appCss from "@/styles/app.css?url";
 
 const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap";
+  "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300..700&display=swap";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;

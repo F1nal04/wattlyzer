@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { splitTemplate } from "@wattlyzer/i18n";
 
 // Renders a message whose `{slot}` placeholders carry rich content (the
-// italic display words, the bold button names in the install guides).
+// emphasised display words, the bold button names in the install guides).
 // Keeping the slots in the message means a translation can put the emphasis
 // wherever its grammar needs it instead of following the English order.
 export function richParts(
@@ -18,8 +18,9 @@ export function richParts(
   );
 }
 
-// The display italic used inside translated headlines, normally as the node
-// filling a `{slot}` above.
+// The emphasis used inside translated headlines, normally as the node filling
+// a `{slot}` above. The PWA has a single typeface, so emphasis is a lighter
+// tone of the same weight rather than an italic cut.
 export function Em({
   children,
   opacity,
@@ -28,7 +29,7 @@ export function Em({
   opacity?: number;
 }) {
   return (
-    <span style={{ fontStyle: "italic", fontWeight: 300, opacity }}>
+    <span style={{ opacity: opacity ?? 0.55 }}>
       {children}
     </span>
   );

@@ -1,12 +1,8 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import {
-  FONT_DISPLAY,
-  FONT_MONO,
   FONT_SANS,
   type SkyTheme,
 } from "@wattlyzer/theme";
-import { frostedGlass } from "@/components/sky/glass";
-import { WIcon } from "@/components/sky/icons";
 import {
   isBestSlotModeSelectable,
   NOTHING_TO_SCHEDULE,
@@ -34,7 +30,7 @@ export function SkyPageHead({
 }: {
   t: SkyTheme;
   eyebrow?: string;
-  // A node, not a string + italic pair: the emphasised fragment sits
+  // A node, not a string + emphasis pair: the emphasised fragment sits
   // wherever the translation puts it.
   title: ReactNode;
   lede: string;
@@ -44,9 +40,9 @@ export function SkyPageHead({
       {eyebrow && (
         <div
           style={{
-            fontFamily: FONT_MONO,
-            fontSize: 11,
-            letterSpacing: "0.22em",
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.12em",
             color: t.fgMute,
             textTransform: "uppercase",
             marginBottom: 10,
@@ -57,10 +53,10 @@ export function SkyPageHead({
       )}
       <div
         style={{
-          fontFamily: FONT_DISPLAY,
           fontSize: 32,
+          fontWeight: 600,
           lineHeight: 1.05,
-          letterSpacing: "-0.015em",
+          letterSpacing: "-0.025em",
           color: t.fg,
         }}
       >
@@ -83,10 +79,10 @@ export function NothingToSchedule({ t }: { t: SkyTheme }) {
     <div style={{ textAlign: "center" }}>
       <div
         style={{
-          fontFamily: FONT_DISPLAY,
           fontSize: 22,
+          fontWeight: 600,
           lineHeight: 1.15,
-          letterSpacing: "-0.015em",
+          letterSpacing: "-0.025em",
           color: t.fg,
         }}
       >
@@ -115,10 +111,9 @@ export function CircleNum({ n, t }: { n: number; t: SkyTheme }) {
         justifyContent: "center",
         background: t.mode === "dark" ? "rgba(255,255,255,0.92)" : "#1a1410",
         color: t.mode === "dark" ? "#1a1410" : "#fff8e7",
-        fontFamily: FONT_DISPLAY,
         fontSize: 20,
-        fontWeight: 500,
-        letterSpacing: "-0.02em",
+        fontWeight: 600,
+        letterSpacing: "-0.025em",
       }}
     >
       {n}
@@ -290,8 +285,7 @@ export function SkySlider({
           top: 36,
           display: "flex",
           justifyContent: "space-between",
-          fontSize: 10,
-          fontFamily: FONT_MONO,
+          fontSize: 11,
           color: t.fgMute,
         }}
       >
@@ -303,7 +297,41 @@ export function SkySlider({
   );
 }
 
-// Mode segmented control, theme-aware
+// Segmented control: a tinted track holding equal-width options, the active
+// one raised as a white pill. Mode, search window and language all use it.
+export function segTrackStyle(t: SkyTheme, columns: number): CSSProperties {
+  return {
+    display: "grid",
+    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+    gap: 4,
+    padding: 4,
+    borderRadius: 16,
+    background:
+      t.mode === "dark" ? "rgba(255,255,255,0.10)" : "rgba(26,20,16,0.06)",
+  };
+}
+
+export function segButtonStyle(t: SkyTheme, active: boolean): CSSProperties {
+  return {
+    height: 40,
+    padding: "0 6px",
+    border: "none",
+    borderRadius: 12,
+    cursor: "pointer",
+    fontFamily: "inherit",
+    fontSize: 15,
+    fontWeight: 600,
+    whiteSpace: "nowrap",
+    background: active
+      ? t.mode === "dark"
+        ? "rgba(255,255,255,0.92)"
+        : "#fff"
+      : "transparent",
+    color: active ? "#1a1410" : t.fgDim,
+    boxShadow: active ? "0 1px 3px rgba(26,20,16,0.18)" : "none",
+  };
+}
+
 export function SkyModeSeg({
   value,
   onChange,
@@ -319,27 +347,12 @@ export function SkyModeSeg({
 }) {
   const { t: translate } = useI18n();
   const opts = [
-    { v: "combined", label: "mode.combined", icon: "scale" },
-    { v: "solar-only", label: "mode.solar", icon: "sun" },
-    { v: "price-only", label: "mode.price", icon: "euro" },
-  ] as const satisfies readonly {
-    v: BestSlotMode;
-    label: MessageKey;
-    icon: string;
-  }[];
+    { v: "combined", label: "mode.combined" },
+    { v: "solar-only", label: "mode.solar" },
+    { v: "price-only", label: "mode.price" },
+  ] as const satisfies readonly { v: BestSlotMode; label: MessageKey }[];
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr 1fr",
-        gap: 4,
-        padding: 4,
-        background:
-          t.mode === "dark" ? "rgba(255,255,255,0.08)" : "rgba(26,20,16,0.05)",
-        borderRadius: 14,
-        border: `1px solid ${t.glassBd}`,
-      }}
-    >
+    <div role="group" aria-label={translate("quick.mode")} style={segTrackStyle(t, 3)}>
       {opts.map((o) => {
         const active = value === o.v;
         const label = translate(o.label);
@@ -353,34 +366,17 @@ export function SkyModeSeg({
             key={o.v}
             type="button"
             disabled={!selectable}
-            aria-disabled={!selectable}
+            aria-pressed={active}
             aria-label={
               selectable ? undefined : translate("mode.unavailable", { mode: label })
             }
             onClick={() => selectable && onChange(o.v)}
             style={{
-              border: "none",
+              ...segButtonStyle(t, active),
               cursor: selectable ? "pointer" : "not-allowed",
-              padding: "9px 6px",
-              borderRadius: 10,
-              fontFamily: FONT_SANS,
-              fontSize: 12,
-              fontWeight: 600,
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 5,
               opacity: selectable ? 1 : 0.4,
-              background: active
-                ? t.mode === "dark"
-                  ? "rgba(255,255,255,0.92)"
-                  : "#fff"
-                : "transparent",
-              color: active ? "#1a1410" : t.fgDim,
-              boxShadow: active ? "0 1px 4px rgba(0,0,0,0.12)" : "none",
             }}
           >
-            <WIcon name={o.icon} size={14} />
             {label}
           </button>
         );
@@ -389,8 +385,7 @@ export function SkyModeSeg({
   );
 }
 
-// Search window chips, theme-aware — centered, glass background, visible border
-export function SearchWindowChips({
+export function SearchWindowSeg({
   value,
   onChange,
   t,
@@ -409,52 +404,21 @@ export function SearchWindowChips({
   ];
   return (
     <div
-      style={{
-        display: "flex",
-        gap: 8,
-        flexWrap: "wrap",
-        justifyContent: "center",
-      }}
+      role="group"
+      aria-label={translate("quick.searchWindow")}
+      style={segTrackStyle(t, opts.length)}
     >
-      {opts.map((c) => {
-        const active = c.v === value;
-        return (
-          <button
-            key={c.v}
-            onClick={() => onChange(c.v)}
-            style={{
-              padding: "8px 14px",
-              borderRadius: 999,
-              fontSize: 13,
-              fontWeight: 600,
-              border: `1px solid ${
-                active
-                  ? "transparent"
-                  : t.mode === "dark"
-                    ? "rgba(255,255,255,0.55)"
-                    : "rgba(26,20,16,0.45)"
-              }`,
-              background: active
-                ? t.mode === "dark"
-                  ? "#fff"
-                  : "#1a1410"
-                : t.mode === "dark"
-                  ? "rgba(255,255,255,0.10)"
-                  : "rgba(255,255,255,0.45)",
-              color: active
-                ? t.mode === "dark"
-                  ? "#1a1410"
-                  : "#fff8e7"
-                : t.fg,
-              fontFamily: FONT_SANS,
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {c.label}
-          </button>
-        );
-      })}
+      {opts.map((c) => (
+        <button
+          key={c.v}
+          type="button"
+          aria-pressed={c.v === value}
+          onClick={() => onChange(c.v)}
+          style={segButtonStyle(t, c.v === value)}
+        >
+          {c.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -464,13 +428,11 @@ export function SkyAppBar({
   left,
   right,
   title,
-  subtle,
   t,
 }: {
   left?: ReactNode;
   right?: ReactNode;
   title?: string;
-  subtle?: string;
   t: SkyTheme;
 }) {
   return (
@@ -478,8 +440,8 @@ export function SkyAppBar({
       style={{
         position: "absolute",
         top: "calc(env(safe-area-inset-top, 0px) + 16px)",
-        left: 16,
-        right: 16,
+        left: 13,
+        right: 13,
         height: 44,
         display: "flex",
         alignItems: "center",
@@ -495,28 +457,14 @@ export function SkyAppBar({
             left: 0,
             right: 0,
             textAlign: "center",
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: 600,
-            color: t.fg,
-            fontFamily: FONT_SANS,
+            letterSpacing: "-0.01em",
+            color: t.fgDim,
             pointerEvents: "none",
           }}
         >
           {title}
-          {subtle && (
-            <div
-              style={{
-                fontSize: 10,
-                fontWeight: 500,
-                color: t.fgMute,
-                fontFamily: FONT_MONO,
-                letterSpacing: "0.1em",
-                marginTop: 1,
-              }}
-            >
-              {subtle}
-            </div>
-          )}
         </div>
       )}
       <div>{right}</div>
@@ -524,30 +472,30 @@ export function SkyAppBar({
   );
 }
 
+// Bare icon button: no glass of its own, so the sky reads through and each
+// screen keeps a single frosted surface. 44px for a comfortable touch target.
 export function SkyIconBtn({
   children,
   onClick,
   label,
   t,
-  blurBackdrop = true,
 }: {
   children: ReactNode;
   onClick?: () => void;
   label?: string;
   t: SkyTheme;
-  blurBackdrop?: boolean;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       aria-label={label}
       style={{
-        width: 38,
-        height: 38,
+        width: 44,
+        height: 44,
         borderRadius: 999,
-        background: t.glassBg,
-        border: `1px solid ${t.glassBd}`,
-        ...(blurBackdrop ? frostedGlass(10) : undefined),
+        background: "none",
+        border: "none",
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
@@ -584,8 +532,8 @@ export function Field({
       >
         <div
           style={{
-            fontSize: 12,
-            fontFamily: FONT_MONO,
+            fontSize: 12.5,
+            fontWeight: 600,
             color: t.fgMute,
             letterSpacing: "0.12em",
           }}

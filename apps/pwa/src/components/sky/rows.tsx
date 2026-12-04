@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FONT_MONO, FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
+import { FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
 import { WIcon, type WIconName } from "@/components/sky/icons";
 import { SkySwitch } from "@/components/sky/primitives";
 import type { MessageKey } from "@/lib/i18n";
@@ -65,7 +65,6 @@ export function ObSwitchRow({
             style={{
               fontSize: 12.5,
               color: t.fgDim,
-              fontFamily: FONT_MONO,
               letterSpacing: "0.02em",
               // Wrap long text instead of truncating so nothing is occluded
               // by the trailing control (matches SetToggleRow in settings).
@@ -210,7 +209,6 @@ export function ObCard({
           style={{
             fontSize: 12.5,
             color: t.fgDim,
-            fontFamily: FONT_MONO,
             letterSpacing: "0.02em",
             // Wrap long text instead of truncating so nothing is occluded
             // by the trailing control (matches SetToggleRow in settings).

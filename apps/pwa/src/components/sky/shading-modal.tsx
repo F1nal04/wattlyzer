@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FONT_MONO, type SkyTheme } from "@wattlyzer/theme";
+import { type SkyTheme } from "@wattlyzer/theme";
 import { SkyEditSheet } from "@/components/sky/edit-sheet";
 import { Display, Field, SkySlider } from "@/components/sky/primitives";
 import { ObSwitchRow } from "@/components/sky/rows";
@@ -109,10 +109,9 @@ export function ShadingModal({
       </div>
       <div
         style={{
-          fontSize: 11.5,
+          fontSize: 12.5,
           color: t.fgMute,
-          fontFamily: FONT_MONO,
-          letterSpacing: "0.06em",
+          letterSpacing: "0.02em",
           marginTop: 14,
         }}
       >

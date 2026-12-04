@@ -3,7 +3,7 @@
 // forgotten translation is a type error, not a runtime fallback.
 //
 // `{name}` placeholders are substituted with already-formatted values.
-// Templates whose slots carry rich content (bold / italic) are rendered
+// Templates whose slots carry rich content (bold / emphasised) are rendered
 // through `useRich`, which is why the emphasised words live in their own
 // keys — German rarely emphasises the same position as English.
 export const en = {
@@ -46,11 +46,9 @@ export const en = {
   // ── Home ───────────────────────────────────────────────────
   "home.bestTimeToday": "Best time today",
   "home.bestTimeTomorrow": "Best time tomorrow",
-  "home.startsIn": "Starts in",
-  "home.now": "now",
-  "home.showStartTime": "Show start time",
-  "home.showTimeRemaining": "Show time remaining until start",
-  "home.runSummary": "{range} · {hours}h run",
+  // {countdown} is the already-formatted "3h 38m" built from unit.hours/minutes
+  "home.runSummary": "{range} · in {countdown}",
+  "home.runSummaryNow": "{range} · starts now",
   "home.reason.solar": "Catches the most sun",
   "home.reason.price": "Cheapest window",
   "home.runFor": "Run for",
@@ -106,7 +104,6 @@ export const en = {
 
   // ── Settings ───────────────────────────────────────────────
   "settings.title": "Settings",
-  "settings.subtitle": "YOUR SOLAR SETUP",
   "settings.solar.title": "Solar panels",
   "settings.solar.subtitle.on": "Used to estimate production for your roof.",
   "settings.solar.subtitle.priceOnly": "No solar — price-only.",
@@ -115,11 +112,9 @@ export const en = {
   "settings.solar.azimuth": "Azimuth",
   "settings.solar.tilt": "Tilt",
   "settings.solar.status": "Status",
-  "settings.tariff.title": "Tariff",
+  "settings.tariffShading.title": "Tariff & shading",
   "settings.tariff.dynamic": "Dynamic tariff",
   "settings.tariff.detail": "Hourly spot price (e.g. Tibber, aWATTar)",
-  "settings.shading.title": "Shading",
-  "settings.shading.subtitle": "Compensate for trees, neighbours, etc.",
   "settings.appearance.title": "Appearance",
   "settings.appearance.darkMode": "Dark mode",
   "settings.appearance.darkModeDetail":
@@ -128,8 +123,6 @@ export const en = {
   "settings.appearance.nerdModeDetail":
     "Show the average production and price behind the recommendation",
   "settings.language.title": "Language",
-  "settings.language.detail":
-    "Follows your browser until you pick one here.",
   "settings.more.title": "More",
   "settings.more.privacy": "Privacy",
   "settings.more.legal": "Legal",
