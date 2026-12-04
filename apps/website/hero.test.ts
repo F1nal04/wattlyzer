@@ -38,7 +38,6 @@ describe("website hero clouds", () => {
     expect(css).toMatch(
       /prefers-reduced-motion:\s*reduce[\s\S]*?\.hero-cloud[\s\S]*?animation:\s*none/,
     );
-    expect(landing).toContain("prefers-reduced-motion");
   });
 
   it("draws clouds as a continuous SVG silhouette", () => {
@@ -53,5 +52,26 @@ describe("website hero clouds", () => {
     expect(clouds).toContain("M46 96");
     expect(heroSky(landing)).toContain("HeroClouds");
     expect(heroSky(landing)).not.toContain('id="hc1"');
+  });
+});
+
+describe("website design language", () => {
+  it("loads DM Sans as the only typeface, like the PWA", () => {
+    const config = readFileSync(join(websiteRoot, "astro.config.mjs"), "utf8");
+    expect(config.match(/name: "/g)).toHaveLength(1);
+    expect(config).toContain('name: "DM Sans"');
+    for (const file of ["src/styles/index.css", "src/styles/legal.css"]) {
+      const source = readFileSync(join(websiteRoot, file), "utf8");
+      expect(source).not.toMatch(/fraunces|jetbrains|font-style:\s*italic/i);
+    }
+  });
+
+  it("keeps the phone dock as the one Safari-safe frosted surface", () => {
+    expect(css.match(/(?<!-webkit-)backdrop-filter:/g)).toHaveLength(1);
+    const start = css.indexOf(".phone-dock {");
+    expect(start).toBeGreaterThan(-1);
+    const block = css.slice(start, css.indexOf("}", start));
+    expect(block).toContain("-webkit-backdrop-filter:");
+    expect(block).toContain("translateZ(0)");
   });
 });

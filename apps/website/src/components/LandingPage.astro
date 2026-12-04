@@ -20,84 +20,57 @@ const faqs = [1, 2, 3, 4, 5].map((n) => ({
   q: `faq${n}.q` as LandingKey,
   a: n === 4 ? null : (`faq${n}.a` as LandingKey),
 }));
+// Step 3's illustration: hourly bars from 06:00 to 17:00, with the picked
+// three-hour window filled in.
+const bars = [18, 26, 38, 52, 62, 64, 60, 50, 36, 24, 14, 8];
 ---
 
 <Layout title={t('meta.title')} description={t('meta.description')} canonicalPath="/">
-  <!-- ── NAV ── -->
-  <nav class="nav" id="nav" data-sky-mode="light">
-    <div class="nav-left">
-      <a href="#top" class="nav-logo">Wattlyzer</a>
-      <span class="nav-div"></span>
-      <a href="#how" class="nav-link">{t('nav.how')}</a>
-      <a href="#privacy" class="nav-link">{t('nav.privacy')}</a>
-      <a href="#faq" class="nav-link">{t('nav.faq')}</a>
-    </div>
-    <div class="nav-right">
-      <LanguageToggle canonicalPath="/" />
-      <a href={installHref} class="nav-cta">{t('nav.install')}</a>
-    </div>
-    <div class="nav-mob-right">
-      <LanguageToggle canonicalPath="/" variant="nav-mobile" />
-      <button class="mob-ham" id="mob-ham" aria-label={t('nav.menu')}>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="13" x2="20" y2="13"></line>
-          <line x1="4" y1="19" x2="20" y2="19"></line>
-        </svg>
-      </button>
-    </div>
-  </nav>
-
   <!-- ── HERO ── -->
   <!-- No `id="top"` element on purpose: browsers scroll `#top` to the
-       document top natively, whereas a marker div inside the centred hero
-       flex box lands half a viewport down. -->
-  <section class="hero" id="hero" data-sky-mode="light">
+       document top natively. The sky starts at midday for the static build
+       and follows the visitor's clock once the script runs. -->
+  <header class="hero" id="hero" data-sky-mode="light" data-sky-phase="day">
     <div class="hero-sky" aria-hidden="true">
-      <div id="hero-sun" class="hero-sun"></div>
-      <div id="hero-moon" class="hero-moon"></div>
       <HeroClouds />
-      <div class="hero-hills" id="hero-hills"></div>
+      <div class="hero-hills"></div>
     </div>
+
+    <nav class="nav" aria-label="Main">
+      <div class="nav-left">
+        <a href="#top" class="wordmark">wattlyzer</a>
+        <div class="nav-links">
+          <a href="#how" class="nav-link">{t('nav.how')}</a>
+          <a href="#privacy" class="nav-link">{t('nav.privacy')}</a>
+          <a href="#faq" class="nav-link">{t('nav.faq')}</a>
+        </div>
+      </div>
+      <div class="nav-right">
+        <LanguageToggle canonicalPath="/" />
+        <a href={installHref} class="btn btn-sm nav-cta">{t('nav.install')}</a>
+      </div>
+    </nav>
 
     <div class="hero-content">
       <div class="hero-text">
-        <div class="hour-strip" id="hour-strip">
-          <div class="hour-dots">
-            {[0, 1, 2, 3, 4, 5, 6].map((i) => <span class="hour-dot" data-idx={i}></span>)}
-          </div>
-          <span class="hour-strip-time" id="hour-strip-time">07:00</span>
-        </div>
-
-        <div class="hero-eyebrow">{t('hero.eyebrow')}</div>
-
+        <div class="label">{t('hero.eyebrow')}</div>
         <h1 class="hero-h1">
           {t('hero.title')}
-          <br />
-          <em class="hero-h1b">{t('hero.titleEm')}</em>
+          <span class="em">{t('hero.titleEm')}</span>
         </h1>
-
         <p class="hero-sub">{t('hero.sub')}</p>
-
         <div class="hero-cta-row" id="install">
-          <a href={installHref} class="hero-cta-btn" id="hero-cta-btn">
+          <a href={installHref} class="btn">
             <svg
-              width="16"
-              height="16"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
+              aria-hidden="true"
             >
               <path d="M12 4v12m0 0l-4-4m4 4l4-4"></path>
               <path d="M5 20h14"></path>
@@ -107,347 +80,204 @@ const faqs = [1, 2, 3, 4, 5].map((n) => ({
           <span class="hero-cta-sub">{t('hero.ctaSub')}</span>
         </div>
       </div>
-    </div>
 
-    <div class="hero-scroll" aria-hidden="true">
-      SCROLL
-      <span class="hero-scroll-line"></span>
+      <!-- The product itself: today's home screen, in the same sky. -->
+      <div class="phone" role="img" aria-label={t('demo.label')}>
+        <div class="phone-wordmark">wattlyzer</div>
+        <div class="phone-orb phone-sun"></div>
+        <div class="phone-orb phone-moon"></div>
+        <div class="phone-pick">
+          <div class="phone-label">{t('demo.bestTime')}</div>
+          <div class="phone-clock pick-day">12<span class="em">:00</span></div>
+          <div class="phone-clock pick-night">02<span class="em">:00</span></div>
+          <div class="phone-range pick-day">12:00 – 15:00</div>
+          <div class="phone-range pick-night">02:00 – 05:00</div>
+          <div class="phone-reason pick-day"><span class="dot dot-sun"></span>{t('demo.reasonSolar')}</div>
+          <div class="phone-reason pick-night"><span class="dot dot-price"></span>{t('demo.reasonPrice')}</div>
+        </div>
+        <div class="phone-hills"></div>
+        <div class="phone-dock">
+          <div class="phone-label">{t('demo.runFor')}</div>
+          <div class="phone-hours">
+            {[1, 2, 3, 4, 5].map((n) => <span class={n === 3 ? 'on' : undefined}>{n}h</span>)}
+          </div>
+        </div>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <!-- ── HOW IT WORKS ── -->
-  <section class="how" id="how">
-    <div class="how-inner">
-      <div class="how-header">
-        <div>
-          <div class="eyebrow">{t('how.eyebrow')}</div>
+  <main>
+    <!-- ── HOW IT WORKS ── -->
+    <section class="section how" id="how">
+      <div class="section-head">
+        <div class="section-title">
+          <div class="label">{t('how.eyebrow')}</div>
           <h2 class="section-h2">
-            {t('how.title')}
-            <span class="section-h2-italic"> {t('how.titleEm')}</span>
+            {t('how.title')} <span class="em">{t('how.titleEm')}</span>
           </h2>
         </div>
         <p class="section-sub">{t('how.sub')}</p>
       </div>
 
-      <div class="step-cards">
-        <div class="step-card">
-          <div class="step-illus">
-            <svg viewBox="0 0 240 64" width="100%" height="64" style="display:block">
-              <path
-                d="M 10 56 Q 120 -10 230 56"
-                fill="none"
-                stroke="#1a1410"
-                stroke-width="1"
-                opacity="0.25"
-                stroke-dasharray="2 4"></path>
-              {
-                [10, 60, 110, 160, 210].map((x) => (
-                  <line
-                    x1={x}
-                    y1="56"
-                    x2={x}
-                    y2="60"
-                    stroke="#1a1410"
-                    opacity="0.4"
-                    stroke-width="1"
-                  />
-                ))
-              }
-              <circle cx="120" cy="14" r="14" fill="url(#sunG)"></circle>
-              <defs>
-                <radialGradient id="sunG">
-                  <stop offset="0%" stop-color="#fff7d6"></stop>
-                  <stop offset="60%" stop-color="#ffd86b"></stop>
-                  <stop offset="100%" stop-color="#ff9a3c"></stop>
-                </radialGradient>
-              </defs>
+      <div class="steps">
+        <article class="step">
+          <div class="step-illus step-illus-sky" aria-hidden="true">
+            <svg viewBox="0 0 240 112" width="100%" height="112">
+              <path d="M 16 96 Q 120 -8 224 96" fill="none" stroke="#1a1410" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="2 5"></path>
+              <line x1="8" y1="96" x2="232" y2="96" stroke="#1a1410" stroke-opacity="0.12" stroke-width="1.5"></line>
             </svg>
+            <span class="step-sun"></span>
           </div>
           <div class="step-num">01</div>
           <h3 class="step-h">{t('step1.title')}</h3>
           <p class="step-p">{t('step1.body')}</p>
-        </div>
+        </article>
 
-        <div class="step-card">
-          <div class="step-illus">
-            <svg viewBox="0 0 240 64" width="100%" height="64" style="display:block">
-              <path
-                d="M 0 30 C 30 38, 50 50, 80 48 S 130 22, 160 24 S 210 50, 240 42"
-                fill="none"
-                stroke="#1a1410"
-                stroke-width="1.6"></path>
-              <path
-                d="M 0 30 C 30 38, 50 50, 80 48 S 130 22, 160 24 S 210 50, 240 42 L 240 64 L 0 64 Z"
-                fill="#1a1410"
-                opacity="0.06"></path>
-              <circle cx="160" cy="24" r="3.5" fill="#0f7a3a"></circle>
+        <article class="step">
+          <div class="step-illus" aria-hidden="true">
+            <svg viewBox="0 0 240 112" width="100%" height="112">
+              <path d="M 0 52 C 30 60, 50 84, 80 82 S 130 44, 160 46 S 210 84, 240 74 L 240 112 L 0 112 Z" fill="#1a1410" fill-opacity="0.05"></path>
+              <path d="M 0 52 C 30 60, 50 84, 80 82 S 130 44, 160 46 S 210 84, 240 74" fill="none" stroke="#1a1410" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="80" cy="82" r="6" fill="#0f7a3a"></circle>
             </svg>
           </div>
           <div class="step-num">02</div>
           <h3 class="step-h">{t('step2.title')}</h3>
           <p class="step-p">{t('step2.body')}</p>
-        </div>
+        </article>
 
-        <div class="step-card">
-          <div class="step-illus">
-            <svg viewBox="0 0 240 64" width="100%" height="64" style="display:block">
-              {
-                Array.from({ length: 24 }, (_, i) => (
-                  <rect
-                    x={4 + i * 9.7}
-                    y={36}
-                    width={6}
-                    height={14}
-                    fill="#1a1410"
-                    opacity={i >= 11 && i <= 14 ? 0.85 : 0.12}
-                    rx={1}
-                  />
-                ))
-              }
-              <path
-                d="M 110 28 L 110 22 L 158 22 L 158 28"
-                fill="none"
-                stroke="#1a1410"
-                stroke-width="1.4"></path>
-              <text
-                x="134"
-                y="14"
-                text-anchor="middle"
-                font-family="JetBrains Mono, monospace"
-                font-size="9"
-                fill="#1a1410"
-                letter-spacing="2">11–14</text
-              >
-            </svg>
+        <article class="step">
+          <div class="step-illus step-illus-bars" aria-hidden="true">
+            <div class="bars">
+              {bars.map((h, i) => <span class={i >= 5 && i <= 7 ? 'on' : undefined} style={`height: ${h}px`}></span>)}
+            </div>
+            <div class="bars-axis"><span>06:00</span><span>12:00</span><span>18:00</span></div>
           </div>
           <div class="step-num">03</div>
           <h3 class="step-h">{t('step3.title')}</h3>
           <p class="step-p">{t('step3.body')}</p>
-        </div>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ── PRIVACY ── -->
-  <section class="privacy" id="privacy">
-    <div class="privacy-inner">
-      <div class="privacy-header">
-        <div>
-          <div class="eyebrow eyebrow-light">{t('privacy.eyebrow')}</div>
-          <h2 class="section-h2 section-h2-light">
+    <!-- ── PRIVACY ── -->
+    <section class="privacy" id="privacy">
+      <div class="privacy-moon" aria-hidden="true"></div>
+      <div class="section privacy-inner">
+        <div class="privacy-head">
+          <div class="label">{t('privacy.eyebrow')}</div>
+          <h2 class="section-h2">
             {t('privacy.title')}
             <br />
-            <span class="section-h2-italic opacity-85">{t('privacy.titleEm')}</span>
+            <span class="em">{t('privacy.titleEm')}</span>
           </h2>
+          <p class="section-sub">{t('privacy.sub')}</p>
         </div>
-        <p class="section-sub section-sub-light">{t('privacy.sub')}</p>
-      </div>
 
-      <div class="privacy-bullets">
-        <div class="privacy-bullet">
-          <div class="bullet-num">· 01</div>
-          <h4 class="bullet-h">{t('bullet1.title')}</h4>
-          <p class="bullet-p">{t('bullet1.body')}</p>
-        </div>
-        <div class="privacy-bullet">
-          <div class="bullet-num">· 02</div>
-          <h4 class="bullet-h">{t('bullet2.title')}</h4>
-          <p class="bullet-p">{t('bullet2.body')}</p>
-        </div>
-        <div class="privacy-bullet">
-          <div class="bullet-num">· 03</div>
-          <h4 class="bullet-h">{t('bullet3.title')}</h4>
-          <p class="bullet-p">{t('bullet3.body')}</p>
-        </div>
-        <div class="privacy-bullet">
-          <div class="bullet-num">· 04</div>
-          <h4 class="bullet-h">{t('bullet4.title')}</h4>
-          <p class="bullet-p">{t('bullet4.before')}<a href={github} target="_blank" rel="noopener" class="inline-link">GitHub</a>{t('bullet4.after')}</p>
-        </div>
+        <ul class="privacy-bullets">
+          <li class="privacy-bullet">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path><path d="M3 3l18 18"></path>
+            </svg>
+            <h3 class="bullet-h">{t('bullet1.title')}</h3>
+            <p class="bullet-p">{t('bullet1.body')}</p>
+          </li>
+          <li class="privacy-bullet">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><path d="M3 3l18 18"></path>
+            </svg>
+            <h3 class="bullet-h">{t('bullet2.title')}</h3>
+            <p class="bullet-p">{t('bullet2.body')}</p>
+          </li>
+          <li class="privacy-bullet">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="3"></rect><path d="M10.5 18.5h3"></path>
+            </svg>
+            <h3 class="bullet-h">{t('bullet3.title')}</h3>
+            <p class="bullet-p">{t('bullet3.body')}</p>
+          </li>
+          <li class="privacy-bullet">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 7l-5 5 5 5M16 7l5 5-5 5"></path>
+            </svg>
+            <h3 class="bullet-h">{t('bullet4.title')}</h3>
+            <p class="bullet-p">{t('bullet4.before')}<a href={github} target="_blank" rel="noopener" class="inline-link">GitHub</a>{t('bullet4.after')}</p>
+          </li>
+        </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ── FAQ ── -->
-  <section class="faq" id="faq">
-    <div class="faq-inner">
-      <div class="faq-header">
-        <div class="eyebrow">{t('faq.eyebrow')}</div>
-        <h2 class="section-h2">
-          <em class="section-h2-italic">{t('faq.title')}</em>
-        </h2>
+    <!-- ── FAQ ── -->
+    <section class="section faq" id="faq">
+      <div class="section-title faq-head">
+        <div class="label">{t('faq.eyebrow')}</div>
+        <h2 class="section-h2">{t('faq.title')}</h2>
       </div>
 
       <div class="faq-list">
         {
-          faqs.map((faq) => (
-            <div class="faq-item" data-open="false">
-              <button class="faq-q">
-                <span class="faq-q-text">{t(faq.q)}</span>
-                <span class="faq-icon">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-              </button>
-              <div class="faq-a">
-                <div class="faq-a-inner">
-                  {faq.a ? t(faq.a) : <>{t('faq4.before')}<a href={github} target="_blank" rel="noopener" class="inline-link">GitHub</a>{t('faq4.after')}</>}
-                </div>
-              </div>
-            </div>
+          faqs.map((faq, i) => (
+            <details class="faq-item" open={i === 0}>
+              <summary class="faq-q">
+                {t(faq.q)}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </summary>
+              <p class="faq-a">
+                {faq.a ? t(faq.a) : <>{t('faq4.before')}<a href={github} target="_blank" rel="noopener" class="inline-link">GitHub</a>{t('faq4.after')}</>}
+              </p>
+            </details>
           ))
         }
-
-        <div class="faq-border-bottom"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <!-- ── FOOTER ── -->
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="footer-logo">Wattlyzer</div>
-          <p class="footer-tagline">{t('footer.tagline')}</p>
-        </div>
-        <div class="footer-links">
-          <a href={github} class="footer-link" target="_blank" rel="noopener">GitHub</a>
-        </div>
-        <div class="footer-links">
-          <a href="#privacy" class="footer-link">{t('footer.privacy')}</a>
-          <a href={legalHref} class="footer-link">{t('footer.legal')}</a>
-        </div>
+      <div class="footer-brand">
+        <span class="wordmark">wattlyzer</span>
+        <span class="footer-tagline">{t('footer.tagline')}</span>
       </div>
-
-      <div class="footer-bottom">
-        <span class="footer-copy">{t('footer.copy')}</span>
+      <div class="footer-links">
+        <a href={github} class="footer-link" target="_blank" rel="noopener">GitHub</a>
+        <a href="#privacy" class="footer-link">{t('footer.privacy')}</a>
+        <a href={legalHref} class="footer-link">{t('footer.legal')}</a>
         <LanguageToggle canonicalPath="/" variant="footer" />
       </div>
+      <span class="footer-copy">{t('footer.copy')}</span>
     </div>
   </footer>
-
-  <!-- ── MOBILE MENU SHEET ── -->
-  <div id="mob-sheet" class="mob-sheet" aria-hidden="true">
-    <div class="mob-sheet-overlay" id="mob-overlay"></div>
-    <div class="mob-sheet-content" id="mob-sheet-content">
-      <div class="mob-sheet-close-row">
-        <button class="mob-sheet-close" id="mob-sheet-close" aria-label={t('nav.close')}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M6 6l12 12M18 6L6 18"></path>
-          </svg>
-        </button>
-      </div>
-      <a href="#how" class="mob-nav-link" id="mob-link-how">{t('nav.how')}</a>
-      <a href="#privacy" class="mob-nav-link" id="mob-link-privacy">{t('nav.privacy')}</a>
-      <a href="#faq" class="mob-nav-link" id="mob-link-faq">{t('nav.faq')}</a>
-      <a href={legalHref} class="mob-nav-link" id="mob-link-imp">{t('footer.legal')}</a>
-      <a href={installHref} class="mob-cta" id="mob-cta">{t('nav.install')}</a>
-    </div>
-  </div>
 </Layout>
 
 <script>
   import { skyTheme } from '@wattlyzer/theme';
 
-  // ── Sky theme ──
-  const SKY_HOURS = [7, 10, 13, 16, 18, 20, 22];
-
+  // The hero is the PWA's sky at the visitor's current hour. The static
+  // build ships midday so the page reads correctly before this runs.
   document.addEventListener('astro:page-load', () => {
-    let hourIdx = 0;
-
-    const hero = document.getElementById('hero')!;
-    const nav = document.getElementById('nav')!;
-    const heroSun = document.getElementById('hero-sun') as HTMLElement;
-    const heroMoon = document.getElementById('hero-moon') as HTMLElement;
-    const hourStripTime = document.getElementById('hour-strip-time')!;
-    const hourDots = document.querySelectorAll<HTMLElement>('.hour-dot');
-
-    function updateSky(hour: number) {
-      const t = skyTheme(hour);
-      const [c1, c2, c3] = t.sky;
-
-      hero.style.setProperty('--sky-c1', c1);
-      hero.style.setProperty('--sky-c2', c2);
-      hero.style.setProperty('--sky-c3', c3);
-      hero.setAttribute('data-sky-mode', t.mode);
-      nav.setAttribute('data-sky-mode', t.mode);
-
-      const showSun = hour >= 6 && hour <= 19;
-      const sunX = Math.max(0.05, Math.min(0.95, (hour - 6) / 14));
-      const sunY = 1 - Math.sin(Math.PI * Math.max(0, Math.min(1, (hour - 6) / 14)));
-      if (showSun) {
-        heroSun.style.opacity = '0.96';
-        heroSun.style.left = `calc(${sunX * 100}% - 90px)`;
-        heroSun.style.top = `calc(${10 + sunY * 25}% - 90px)`;
-        heroSun.style.background = `radial-gradient(circle, ${t.sunCore} 0%, ${t.sunMid} 45%, ${t.sunOuter} 75%, rgba(255,154,60,0) 100%)`;
-        heroSun.style.boxShadow = `0 0 120px 30px ${t.sunMid}66`;
-        heroMoon.style.opacity = '0';
-      } else {
-        heroSun.style.opacity = '0';
-        heroMoon.style.opacity = '1';
-        heroMoon.style.left = `calc(${sunX * 100}% - 56px)`;
-      }
-
-      hourStripTime.textContent = String(hour).padStart(2, '0') + ':00';
-      hourDots.forEach((dot, i) => {
-        dot.classList.toggle('active', SKY_HOURS[i] === hour);
-      });
-
-      const mobContent = document.getElementById('mob-sheet-content');
-      if (mobContent) mobContent.setAttribute('data-sky-mode', t.mode);
-    }
-
-    function tick() {
-      updateSky(SKY_HOURS[hourIdx]);
-      hourIdx = (hourIdx + 1) % SKY_HOURS.length;
-    }
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      updateSky(10);
-    } else {
-      tick();
-      const skyInterval = setInterval(tick, 4400);
-      document.addEventListener('astro:before-swap', () => clearInterval(skyInterval), { once: true });
-    }
-
-    // ── FAQ Accordion ──
-    document.querySelectorAll<HTMLButtonElement>('.faq-q').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const item = btn.closest<HTMLElement>('.faq-item')!;
-        const isOpen = item.dataset.open === 'true';
-        document.querySelectorAll<HTMLElement>('.faq-item').forEach((el) => {
-          el.dataset.open = 'false';
-          el.querySelector('button')?.setAttribute('aria-expanded', 'false');
-        });
-        if (!isOpen) {
-          item.dataset.open = 'true';
-          btn.setAttribute('aria-expanded', 'true');
-        }
-      });
-    });
-
-    // ── Mobile menu ──
-    const mobSheet = document.getElementById('mob-sheet')!;
-    const mobHam = document.getElementById('mob-ham')!;
-    const mobOverlay = document.getElementById('mob-overlay')!;
-    const mobClose = document.getElementById('mob-sheet-close')!;
-
-    function openMenu() {
-      mobSheet.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    }
-    function closeMenu() {
-      mobSheet.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-
-    mobHam.addEventListener('click', openMenu);
-    mobClose.addEventListener('click', closeMenu);
-    mobOverlay.addEventListener('click', closeMenu);
-    document.querySelectorAll('.mob-nav-link, .mob-cta').forEach((el) => {
-      el.addEventListener('click', closeMenu);
-    });
+    const hero = document.getElementById('hero');
+    if (!hero) return;
+    const hour = new Date().getHours();
+    const theme = skyTheme(hour);
+    const [c1, c2, c3] = theme.sky;
+    const vars: Record<string, string> = {
+      '--sky-c1': c1,
+      '--sky-c2': c2,
+      '--sky-c3': c3,
+      '--fg': theme.fg,
+      '--fg-dim': theme.fgDim,
+      '--fg-mute': theme.fgMute,
+      '--glass-bg': theme.glassBg,
+      '--glass-bd': theme.glassBd,
+      '--rule': theme.rule,
+    };
+    for (const [name, value] of Object.entries(vars)) hero.style.setProperty(name, value);
+    hero.dataset.skyMode = theme.mode;
+    // Same split as the app: daytime picks follow the sun, the night falls
+    // back to the cheapest window.
+    hero.dataset.skyPhase = hour >= 6 && hour < 19 ? 'day' : 'night';
   });
 </script>
