@@ -7,6 +7,11 @@ import { usePrefs, useSettings } from "@/lib/settings";
 import { useGeolocation, useScheduling } from "@/lib/use-scheduling";
 import { useNow } from "@/lib/use-now";
 import { useMounted, useSkyHour } from "@/lib/use-sky-hour";
+import {
+  WIDE_DETAIL_WIDTH,
+  WIDE_MAIN_RIGHT,
+  useLayout,
+} from "@/lib/use-layout";
 import { hoursUntilEndOfLocalDay, weatherAt } from "@wattlyzer/core";
 import {
   ClockCluster,
@@ -24,6 +29,8 @@ import {
 } from "@/components/sky/primitives";
 import { WIcon } from "@/components/sky/icons";
 import { QuickSheet } from "@/components/sky/quick-sheet";
+import { WideDetails } from "@/components/sky/wide-panel";
+
 
 export const Route = createFileRoute("/")({
   component: HomeScreen,
@@ -40,6 +47,7 @@ function HomeScreen() {
   const now = useNow();
   const { t: translate, decimal } = useI18n();
   const [quickOpen, setQuickOpen] = useState(false);
+  const layout = useLayout();
 
   const searchTimespanHours =
     prefs.searchWindow === "eod"
@@ -49,6 +57,7 @@ function HomeScreen() {
   const {
     solarData,
     schedulingResult,
+    topSlotsResult,
     isLoading,
     apiError,
     marketDataSufficiency,
@@ -184,7 +193,12 @@ function HomeScreen() {
   const heroHour = schedulingResult?.bestTime.getHours();
   const hero =
     heroHour === undefined ? null : (
-      <SkyHero t={t} hour={heroHour} weather={weather} />
+      <SkyHero
+        t={t}
+        hour={heroHour}
+        weather={weather}
+        compact={layout.compact}
+      />
     );
   const hills = <Hills t={t} />;
   const cluster =
@@ -194,7 +208,9 @@ function HomeScreen() {
         result={schedulingResult}
         duration={prefs.duration}
         bestSlotMode={settings.bestSlotMode}
-        nerdMode={settings.nerdMode}
+        // Wide layouts show the averages in the detail column instead
+        nerdMode={settings.nerdMode && !layout.wide}
+        compact={layout.compact}
       />
     ) : null;
   const dock = (
@@ -204,70 +220,123 @@ function HomeScreen() {
       onChange={(v) => updatePrefs({ duration: v })}
     />
   );
+  // On wide layouts the quick controls sit inline and settings moves to the
+  // detail column, so the bar keeps only the wordmark.
   const appBar = (
     <SkyAppBar
       t={t}
       title={translate("app.title")}
       left={
-        <SkyIconBtn
-          t={t}
-          label={translate("quick.title")}
-          onClick={() => setQuickOpen(true)}
-        >
-          <WIcon name="sliders" />
-        </SkyIconBtn>
+        layout.wide ? undefined : (
+          <SkyIconBtn
+            t={t}
+            label={translate("quick.title")}
+            onClick={() => setQuickOpen(true)}
+          >
+            <WIcon name="sliders" />
+          </SkyIconBtn>
+        )
       }
       right={
-        <SkyIconBtn
-          t={t}
-          label={translate("settings.title")}
-          onClick={() => navigate({ to: "/settings" })}
-        >
-          <WIcon name="settings" />
-        </SkyIconBtn>
+        layout.wide ? undefined : (
+          <SkyIconBtn
+            t={t}
+            label={translate("settings.title")}
+            onClick={() => navigate({ to: "/settings" })}
+          >
+            <WIcon name="settings" />
+          </SkyIconBtn>
+        )
       }
     />
   );
 
+  const marketWarning = showMarketDataWarning && (
+    <div
+      style={{
+        position: "absolute",
+        left: 24,
+        right: 24,
+        bottom: "calc(env(safe-area-inset-bottom, 0px) + 152px)",
+        textAlign: "center",
+        fontSize: 11.5,
+        fontWeight: 600,
+        letterSpacing: "0.02em",
+        color: t.fgMute,
+        textTransform: "uppercase",
+      }}
+    >
+      {translate("home.marketCoverage", {
+        covered: marketDataSufficiency.hoursAvailable,
+        window: searchTimespanHours,
+      })}
+    </div>
+  );
+
+  // The phone home, unchanged. On wide viewports it becomes the left column.
+  const heroColumn = (
+    <>
+      <div style={{ animation: "sky-fade-in 320ms ease" }}>
+        {hero}
+        {clockStatus && (
+          <ClockStatus t={t} title={clockStatus.title} body={clockStatus.body} />
+        )}
+        {marketWarning}
+      </div>
+      {appBar}
+      {cluster}
+      {dock}
+    </>
+  );
+
   return (
-    <SkyScreen t={t}>
+    <SkyScreen t={t} wide={layout.wide}>
       {mounted && (
         <>
-          <div style={{ animation: "sky-fade-in 320ms ease" }}>
-            {hero}
-            {hills}
-
-            {clockStatus && (
-              <ClockStatus t={t} title={clockStatus.title} body={clockStatus.body} />
-            )}
-
-            {showMarketDataWarning && (
+          <div style={{ animation: "sky-fade-in 320ms ease" }}>{hills}</div>
+          {layout.wide ? (
+            <>
               <div
                 style={{
                   position: "absolute",
-                  left: 24,
-                  right: 24,
-                  bottom: "calc(env(safe-area-inset-bottom, 0px) + 152px)",
-                  textAlign: "center",
-                  fontSize: 11.5,
-                  fontWeight: 600,
-                  letterSpacing: "0.02em",
-                  color: t.fgMute,
-                  textTransform: "uppercase",
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  right: WIDE_MAIN_RIGHT,
                 }}
               >
-                {translate("home.marketCoverage", {
-                  covered: marketDataSufficiency.hoursAvailable,
-                  window: searchTimespanHours,
-                })}
+                {heroColumn}
               </div>
-            )}
-          </div>
-
-          {appBar}
-          {cluster}
-          {dock}
-          {quickOpen && <QuickSheet t={t} onClose={() => setQuickOpen(false)} />}
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  width: WIDE_DETAIL_WIDTH,
+                }}
+              >
+                <WideDetails
+                  t={t}
+                  result={
+                    canSchedule && position && !invalidConfig
+                      ? schedulingResult
+                      : null
+                  }
+                  topSlots={topSlotsResult}
+                  mode={settings.bestSlotMode}
+                  duration={prefs.duration}
+                  compact={layout.compact}
+                  onOpenSettings={() => navigate({ to: "/settings" })}
+                />
+              </div>
+            </>
+          ) : (
+            heroColumn
+          )}
+          {quickOpen && !layout.wide && (
+            <QuickSheet t={t} onClose={() => setQuickOpen(false)} />
+          )}
         </>
       )}
     </SkyScreen>

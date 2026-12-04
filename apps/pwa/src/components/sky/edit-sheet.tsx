@@ -4,10 +4,141 @@ import { frostedGlass } from "@/components/sky/glass";
 import { useEscapeKey } from "@/components/sky/primitives";
 import { useI18n } from "@/lib/i18n";
 
+export type EditSheetVariant = "sheet" | "panel";
+
 // Shared bottom sheet used by solar-panel and shading editors.
 // Close (X, scrim, Escape) dismisses. Solar commits through onChange as
-// edits happen; shading still drafts locally and commits on close.
+// edits happen; shading drafts locally and commits on close.
+//
+// `variant: "panel"` is the same editor as a standing side panel for wide
+// layouts: no scrim, no close button, and it fills whatever container the
+// route gives it. Filter-free, like the rest of Settings.
 export function SkyEditSheet({
+  t,
+  ariaLabel,
+  eyebrow,
+  title,
+  onClose,
+  variant = "sheet",
+  children,
+}: {
+  t: SkyTheme;
+  ariaLabel: string;
+  eyebrow?: string;
+  title: ReactNode;
+  onClose: () => void;
+  variant?: EditSheetVariant;
+  children: ReactNode;
+}) {
+  if (variant === "panel") {
+    return (
+      <EditPanel t={t} ariaLabel={ariaLabel} eyebrow={eyebrow} title={title}>
+        {children}
+      </EditPanel>
+    );
+  }
+  return (
+    <EditSheet
+      t={t}
+      ariaLabel={ariaLabel}
+      eyebrow={eyebrow}
+      title={title}
+      onClose={onClose}
+    >
+      {children}
+    </EditSheet>
+  );
+}
+
+function EditorHead({
+  t,
+  eyebrow,
+  title,
+  titleSize,
+}: {
+  t: SkyTheme;
+  eyebrow?: string;
+  title: ReactNode;
+  titleSize: number;
+}) {
+  return (
+    <div>
+      {eyebrow && (
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: "0.12em",
+            color: t.fgMute,
+            textTransform: "uppercase",
+            marginBottom: 6,
+          }}
+        >
+          {eyebrow}
+        </div>
+      )}
+      <div
+        style={{
+          fontSize: titleSize,
+          fontWeight: 600,
+          lineHeight: 1.05,
+          letterSpacing: "-0.025em",
+          color: t.fg,
+        }}
+      >
+        {title}
+      </div>
+    </div>
+  );
+}
+
+function EditPanel({
+  t,
+  ariaLabel,
+  eyebrow,
+  title,
+  children,
+}: {
+  t: SkyTheme;
+  ariaLabel: string;
+  eyebrow?: string;
+  title: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-label={ariaLabel}
+      style={{
+        position: "absolute",
+        inset: 0,
+        fontFamily: FONT_SANS,
+        background: t.glassBg,
+        border: `1px solid ${t.glassBd}`,
+        borderRadius: 28,
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
+      <div style={{ padding: "24px 24px 0", flexShrink: 0 }}>
+        <EditorHead t={t} eyebrow={eyebrow} title={title} titleSize={30} />
+      </div>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          padding: "20px 24px 28px",
+          WebkitOverflowScrolling: "touch",
+        }}
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function EditSheet({
   t,
   ariaLabel,
   eyebrow,
@@ -81,33 +212,7 @@ export function SkyEditSheet({
             gap: 12,
           }}
         >
-          <div>
-            {eyebrow && (
-              <div
-                style={{
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: "0.12em",
-                  color: t.fgMute,
-                  textTransform: "uppercase",
-                  marginBottom: 6,
-                }}
-              >
-                {eyebrow}
-              </div>
-            )}
-            <div
-              style={{
-                fontSize: 26,
-                fontWeight: 600,
-                lineHeight: 1.05,
-                letterSpacing: "-0.025em",
-                color: t.fg,
-              }}
-            >
-              {title}
-            </div>
-          </div>
+          <EditorHead t={t} eyebrow={eyebrow} title={title} titleSize={26} />
           <button
             onClick={onClose}
             aria-label={translate("common.close")}

@@ -6,6 +6,7 @@ import {
   hasStarted,
   isSameLocalDay,
   nerdStats,
+  topWindows,
 } from "@/components/sky/home";
 
 // Tests run with TZ=UTC (see package.json scripts), so local time == UTC.
@@ -170,5 +171,62 @@ describe("nerdStats", () => {
         "combined",
       ),
     ).toBeNull();
+  });
+});
+
+describe("topWindows", () => {
+  const at = (h: number) => new Date(`2025-01-15T${String(h).padStart(2, "0")}:00:00.000Z`);
+  const topSlots = {
+    topSolarSlots: [
+      { startTime: at(12), avgSolarProduction: 2400, avgPrice: 213, solarQualifies: true },
+      { startTime: at(11), avgSolarProduction: 2200, avgPrice: null, solarQualifies: true },
+    ],
+    topPriceSlots: [
+      { startTime: at(3), avgSolarProduction: 0, avgPrice: 84, solarQualifies: false },
+      { startTime: at(12), avgSolarProduction: 2400, avgPrice: 213, solarQualifies: true },
+    ],
+  };
+
+  it("lists the sunniest windows for a solar pick and marks the pick", () => {
+    const rows = topWindows(
+      { bestTime: at(12), reason: "solar" },
+      topSlots,
+      "combined",
+    );
+    expect(rows).toEqual([
+      { startTime: at(12), productionKwh: 2.4, priceCentsPerKwh: 21.3, best: true },
+      { startTime: at(11), productionKwh: 2.2, priceCentsPerKwh: undefined, best: false },
+    ]);
+  });
+
+  it("lists the cheapest windows when the pick fell back to price", () => {
+    const rows = topWindows(
+      { bestTime: at(3), reason: "price" },
+      topSlots,
+      "combined",
+    );
+    expect(rows.map((row) => [row.startTime.getUTCHours(), row.best])).toEqual([
+      [3, true],
+      [12, false],
+    ]);
+  });
+
+  it("gates figures on the mode, like nerdStats", () => {
+    const priceOnly = topWindows(
+      { bestTime: at(3), reason: "price" },
+      topSlots,
+      "price-only",
+    );
+    expect(priceOnly.every((row) => row.productionKwh === undefined)).toBe(true);
+    const solarOnly = topWindows(
+      { bestTime: at(12), reason: "solar" },
+      topSlots,
+      "solar-only",
+    );
+    expect(solarOnly.every((row) => row.priceCentsPerKwh === undefined)).toBe(true);
+  });
+
+  it("is empty without ranked slots", () => {
+    expect(topWindows({ bestTime: at(12), reason: "solar" }, null, "combined")).toEqual([]);
   });
 });

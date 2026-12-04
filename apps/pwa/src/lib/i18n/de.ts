@@ -50,6 +50,9 @@ export const de: Record<MessageKey, string> = {
   "home.nerd.production": "Ø Erzeugung",
   "home.nerd.price": "Ø Preis",
   "home.marketCoverage": "Preise decken {covered} h von {window} h ab",
+  "home.wide.behindPick": "Hinter der Empfehlung",
+  "home.wide.topWindows": "Beste Zeitfenster",
+  "home.wide.pick": "Empfohlen",
 
   // ── Status messages ────────────────────────────────────────
   "status.nothingToSchedule.title": "Nichts zu planen.",

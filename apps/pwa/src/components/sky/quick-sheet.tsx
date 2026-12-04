@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FONT_SANS, type SkyTheme } from "@wattlyzer/theme";
 import { usePrefs, useSettings } from "@/lib/settings";
 import {
@@ -15,15 +16,8 @@ import { useI18n } from "@/lib/i18n";
 
 // Sliding-up Quick controls sheet (design "A2"): Mode → Min solar → Search window.
 export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void }) {
-  const { settings, updateSettings } = useSettings();
-  const { prefs, updatePrefs } = usePrefs();
-  const { t: translate, decimal } = useI18n();
+  const { t: translate } = useI18n();
   useEscapeKey(onClose);
-  const solarEnabled = settings.solarPanels;
-  const modeHintKey = solarModeUnavailableHintKey(
-    solarEnabled,
-    settings.dynamicTariff,
-  );
 
   return (
     <div
@@ -95,58 +89,137 @@ export function QuickSheet({ t, onClose }: { t: SkyTheme; onClose: () => void })
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <Field label={translate("quick.mode")} t={t}>
-            <SkyModeSeg
-              value={settings.bestSlotMode}
-              solarEnabled={solarEnabled}
-              dynamicTariff={settings.dynamicTariff}
-              onChange={(v) => updateSettings({ bestSlotMode: v })}
-              t={t}
-            />
-            {modeHintKey && (
-              <div
-                style={{
-                  fontSize: 12.5,
-                  color: t.fgMute,
-                  letterSpacing: "0.02em",
-                  marginTop: 8,
-                }}
-              >
-                {translate(modeHintKey)}
-              </div>
-            )}
-          </Field>
-
-          <Field
-            label={translate("quick.minSolar")}
-            right={
-              <Display t={t}>
-                {translate("unit.kwh", { value: decimal(settings.minKwh / 1000) })}
-              </Display>
-            }
-            t={t}
-          >
-            <SkySlider
-              value={settings.minKwh / 1000}
-              min={0.5}
-              max={3.0}
-              step={0.1}
-              t={t}
-              labels={[decimal(0.5), translate("unit.kwh", { value: decimal(3) })]}
-              onChange={(v) => updateSettings({ minKwh: Math.round(v * 1000) })}
-            />
-          </Field>
-
-          <Field label={translate("quick.searchWindow")} t={t}>
-            <SearchWindowSeg
-              value={prefs.searchWindow}
-              t={t}
-              onChange={(v) => updatePrefs({ searchWindow: v })}
-            />
-          </Field>
-        </div>
+        <QuickControls t={t} />
       </div>
+    </div>
+  );
+}
+
+// The sheet's body on its own, so the wide layout can show it inline instead
+// of behind the sliders button. `compact` puts the two segmented controls'
+// labels beside them for short viewports (passport folds).
+export function QuickControls({
+  t,
+  compact = false,
+}: {
+  t: SkyTheme;
+  compact?: boolean;
+}) {
+  const { settings, updateSettings } = useSettings();
+  const { prefs, updatePrefs } = usePrefs();
+  const { t: translate, decimal } = useI18n();
+  const solarEnabled = settings.solarPanels;
+  const modeHintKey = solarModeUnavailableHintKey(
+    solarEnabled,
+    settings.dynamicTariff,
+  );
+
+  const modeSeg = (
+    <SkyModeSeg
+      value={settings.bestSlotMode}
+      solarEnabled={solarEnabled}
+      dynamicTariff={settings.dynamicTariff}
+      onChange={(v) => updateSettings({ bestSlotMode: v })}
+      t={t}
+    />
+  );
+  const modeHint = modeHintKey && (
+    <div
+      style={{
+        fontSize: 12.5,
+        color: t.fgMute,
+        letterSpacing: "0.02em",
+        marginTop: 8,
+      }}
+    >
+      {translate(modeHintKey)}
+    </div>
+  );
+  const windowSeg = (
+    <SearchWindowSeg
+      value={prefs.searchWindow}
+      t={t}
+      onChange={(v) => updatePrefs({ searchWindow: v })}
+    />
+  );
+
+  const minSolar = (
+    <Field
+      label={translate("quick.minSolar")}
+      right={
+        <Display t={t}>
+          {translate("unit.kwh", { value: decimal(settings.minKwh / 1000) })}
+        </Display>
+      }
+      t={t}
+    >
+      <SkySlider
+        value={settings.minKwh / 1000}
+        min={0.5}
+        max={3.0}
+        step={0.1}
+        t={t}
+        labels={[decimal(0.5), translate("unit.kwh", { value: decimal(3) })]}
+        onChange={(v) => updateSettings({ minKwh: Math.round(v * 1000) })}
+      />
+    </Field>
+  );
+
+  if (compact) {
+    // One grid for all three rows, so the label column is as wide as the
+    // longest label in the active language ("Suchfenster", "Search window")
+    // and both segmented controls start at the same x.
+    return (
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "max-content minmax(0, 1fr)",
+          alignItems: "center",
+          columnGap: 14,
+          rowGap: 14,
+        }}
+      >
+        <InlineLabel t={t}>{translate("quick.mode")}</InlineLabel>
+        <div>
+          {modeSeg}
+          {modeHint}
+        </div>
+        <div style={{ gridColumn: "1 / -1" }}>{minSolar}</div>
+        <InlineLabel t={t}>{translate("quick.searchWindow")}</InlineLabel>
+        <div>{windowSeg}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <Field label={translate("quick.mode")} t={t}>
+        {modeSeg}
+        {modeHint}
+      </Field>
+      {minSolar}
+      <Field label={translate("quick.searchWindow")} t={t}>
+        {windowSeg}
+      </Field>
+    </div>
+  );
+}
+
+// The segmented controls carry their own aria-label, so this is visual only.
+function InlineLabel({ t, children }: { t: SkyTheme; children: ReactNode }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        fontSize: 12,
+        fontWeight: 600,
+        color: t.fgMute,
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {children}
     </div>
   );
 }

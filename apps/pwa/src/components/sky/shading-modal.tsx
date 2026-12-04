@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { type SkyTheme } from "@wattlyzer/theme";
-import { SkyEditSheet } from "@/components/sky/edit-sheet";
+import {
+  SkyEditSheet,
+  type EditSheetVariant,
+} from "@/components/sky/edit-sheet";
 import { Display, Field, SkySlider } from "@/components/sky/primitives";
 import { ObSwitchRow } from "@/components/sky/rows";
 import {
@@ -66,25 +69,30 @@ function ShadingWindowEditor({
   );
 }
 
-// Drafts locally and commits the accumulated patch on close.
+// As a sheet it drafts locally and commits the accumulated patch on close.
+// As a side panel there is no close step (switching editors or leaving the
+// screen just unmounts it), so it commits each edit as it happens.
 export function ShadingModal({
   t,
   value,
   eyebrow,
   onChange,
   onClose,
+  variant = "sheet",
 }: {
   t: SkyTheme;
   value: ShadingSettingsSlice;
   eyebrow?: string;
   onChange: (patch: Partial<ShadingSettingsSlice>) => void;
   onClose: () => void;
+  variant?: EditSheetVariant;
 }) {
   const { t: translate } = useI18n();
+  const live = variant === "panel";
   const [patch, setPatch] = useState<Partial<ShadingSettingsSlice>>({});
-  const draft = { ...value, ...patch };
+  const draft = live ? value : { ...value, ...patch };
   const edit = (next: Partial<ShadingSettingsSlice>) =>
-    setPatch((prev) => ({ ...prev, ...next }));
+    live ? onChange(next) : setPatch((prev) => ({ ...prev, ...next }));
   const dismiss = () => {
     onChange(patch);
     onClose();
@@ -102,6 +110,7 @@ export function ShadingModal({
         ),
       })}
       onClose={dismiss}
+      variant={variant}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
         <ShadingWindowEditor t={t} kind="morning" value={draft} onChange={edit} />

@@ -56,6 +56,9 @@ export const en = {
   "home.nerd.production": "Avg. production",
   "home.nerd.price": "Avg. price",
   "home.marketCoverage": "Prices cover {covered}h of the {window}h window",
+  "home.wide.behindPick": "Behind the pick",
+  "home.wide.topWindows": "Top windows",
+  "home.wide.pick": "Recommended",
 
   // ── Status messages ────────────────────────────────────────
   "status.nothingToSchedule.title": "Nothing to schedule.",
