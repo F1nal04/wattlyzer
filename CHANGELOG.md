@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.0](https://github.com/F1nal04/wattlyzer/compare/v2.0.1...v2.1.0) (2026-12-05)
+
+
+### Features
+
+* **brand:** switch website and PWA icons to approved sunset artwork ([#112](https://github.com/F1nal04/wattlyzer/issues/112)) ([bf69c0c](https://github.com/F1nal04/wattlyzer/commit/bf69c0c123447bb3bb8bdcd33ad8730738f0d742))
+* **pwa:** add a two-column layout for foldables and tablets ([#118](https://github.com/F1nal04/wattlyzer/issues/118)) ([055d7ce](https://github.com/F1nal04/wattlyzer/commit/055d7ce596c9b8c39b34be829157c0d6162bc82d))
+* **pwa:** simplify the sky UI to a single DM Sans typeface ([#117](https://github.com/F1nal04/wattlyzer/issues/117)) ([72c3374](https://github.com/F1nal04/wattlyzer/commit/72c3374c6c0e27a5b1255e4412b9df8f09054360))
+* **website:** redesign the landing page in the PWA's sky design language ([#119](https://github.com/F1nal04/wattlyzer/issues/119)) ([0720731](https://github.com/F1nal04/wattlyzer/commit/072073156711fe00c29d6d4664abd7be6f92c27d))
+
 ## [2.0.1](https://github.com/F1nal04/wattlyzer/compare/v2.0.0...v2.0.1) (2026-11-01)
 
 
