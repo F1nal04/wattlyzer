@@ -64,16 +64,17 @@ export const en = {
   "status.nothingToSchedule.title": "Nothing to schedule.",
   "status.nothingToSchedule.body":
     "Wattlyzer needs solar panels or a dynamic tariff. Without either, there is no better window to find.",
-  "status.locationNeeded.title": "Location needed.",
+  "status.locationNeeded.title": "Location needed for the solar forecast",
   "status.locationNeeded.body":
-    "Enable location services in your browser so the forecast can match your roof.",
+    "Allow location access so Wattlyzer can estimate production in your area.",
   "status.findingSky.title": "Finding your sky…",
   "status.findingSky.body":
     "Wattlyzer needs your current position to estimate local solar production.",
   "status.windowTooShort.title": "Window too short.",
   "status.windowTooShort.body":
     "The search window ({window}h) must be at least as long as the run ({duration}h). Widen it in Quick controls.",
-  "status.loading.title": "Reading sun and prices…",
+  "status.loading.title": "Loading data…",
+  "status.loading.priceOnly": "Fetching market prices.",
   "status.loading.solarOnly": "Fetching the solar forecast.",
   "status.loading.solarAndPrices":
     "Fetching the solar forecast and market prices.",

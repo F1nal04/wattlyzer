@@ -332,6 +332,18 @@ describe("calculatePowerGeneration", () => {
     expect(shadedVal).toBeCloseTo(unshaded * 0.5, 5);
   });
 
+  it("assigns the first partial hour after sunrise to its own slot", () => {
+    const solar = solarWithResult({
+      "2025-01-15T06:30:00Z": 0,
+      "2025-01-15T07:00:00Z": 120,
+      "2025-01-15T08:00:00Z": 320,
+    });
+    for (const [hour, expected] of [[6, 84], [7, 140]]) {
+      const start = new Date(Date.UTC(2025, 0, 15, hour));
+      expect(calculatePowerGeneration(solar, baseSettings, start)).toBeCloseTo(expected);
+    }
+  });
+
   it("credits only the actual delta for a sub-hour sunset bracket", () => {
     // Last daylight samples: 21:00 cumulative 30000, sunset 21:43 at 30100.
     // The 43-minute rate must not be extrapolated to a full hour.

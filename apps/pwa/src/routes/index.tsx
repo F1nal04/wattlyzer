@@ -100,10 +100,11 @@ function HomeScreen() {
   const invalidConfig = searchTimespanHours < prefs.duration;
   const solarEnabled = settings.solarPanels;
   const canSchedule = solarEnabled || settings.dynamicTariff;
+  const hasRequiredLocation = settings.bestSlotMode === "price-only" || position !== null;
   const showMarketDataWarning =
     canSchedule &&
     settings.bestSlotMode !== "solar-only" &&
-    !!position &&
+    hasRequiredLocation &&
     !invalidConfig &&
     !isLoading &&
     !!schedulingResult &&
@@ -120,7 +121,7 @@ function HomeScreen() {
       };
     }
 
-    if (!position) {
+    if (!hasRequiredLocation) {
       return locationError
         ? {
             title: translate("status.locationNeeded.title"),
@@ -148,7 +149,9 @@ function HomeScreen() {
         body: translate(
           settings.bestSlotMode === "solar-only"
             ? "status.loading.solarOnly"
-            : "status.loading.solarAndPrices",
+            : settings.bestSlotMode === "price-only"
+              ? "status.loading.priceOnly"
+              : "status.loading.solarAndPrices",
         ),
       };
     }
@@ -202,7 +205,7 @@ function HomeScreen() {
     );
   const hills = <Hills t={t} />;
   const cluster =
-    canSchedule && position && !invalidConfig && schedulingResult ? (
+    canSchedule && hasRequiredLocation && !invalidConfig && schedulingResult ? (
       <ClockCluster
         t={t}
         result={schedulingResult}
@@ -319,7 +322,7 @@ function HomeScreen() {
                 <WideDetails
                   t={t}
                   result={
-                    canSchedule && position && !invalidConfig
+                    canSchedule && hasRequiredLocation && !invalidConfig
                       ? schedulingResult
                       : null
                   }
