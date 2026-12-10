@@ -265,13 +265,13 @@ export const de: Record<MessageKey, string> = {
     "Die App ist auf lokale Verarbeitung und lokales Caching ausgelegt. Diese Seite erklärt, was genutzt wird und warum.",
   "privacy.location.title": "Nutzung von Standortdaten",
   "privacy.location.body":
-    "Dein Standort wird ausschließlich für Solarertrags-Schätzungen in deiner Region genutzt. Diese Angabe geht an die Solarprognose-API, damit die Vorhersage die örtlichen Bedingungen abbildet.",
+    "Wenn du den Standortzugriff erlaubst, rundet Wattlyzer deinen Breiten- und Längengrad auf zwei Nachkommastellen und sendet sie an BrightSky, um das Wetter vor Ort abzurufen. Wenn dein Planungsmodus Solarprognosen nutzt, sendet Wattlyzer diese Koordinaten auch an forecast.solar.",
   "privacy.storage.title": "Lokaler Speicher",
   "privacy.storage.body":
     "Deine Einstellungen und zwischengespeicherte API-Antworten liegen lokal im Browser, um die App zu beschleunigen und unnötige API-Aufrufe zu vermeiden.",
   "privacy.sharing.title": "Weitergabe von Daten",
   "privacy.sharing.body":
-    "Wir verkaufen oder verbreiten deine persönlichen Daten nicht. Externe Kommunikation beschränkt sich auf die Solar- und Markt-APIs, die für die Empfehlungen nötig sind.",
+    "Wir verkaufen deine personenbezogenen Daten nicht. Anfragen für die Solarprognose enthalten zusätzlich Dachneigung, Ausrichtung und Anlagenleistung. Strompreise ruft Wattlyzer bei aWATTar ab, ohne deine Koordinaten oder Anlagendaten mitzuschicken.",
   "privacy.retention.title": "Speicherdauer",
   "privacy.retention.body":
     "Zwischengespeicherte Daten bleiben auf deinem Gerät und können manuell gelöscht werden. Auf Wattlyzer-Servern werden keine personenbezogenen Daten gespeichert.",

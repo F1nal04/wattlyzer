@@ -266,13 +266,13 @@ export const en = {
     "The app is built around local processing and local caching. This page explains what is used and why.",
   "privacy.location.title": "Location data usage",
   "privacy.location.body":
-    "Your location is used only to provide solar energy estimates for your area. This information is sent to the solar estimation API so the forecast can reflect local conditions.",
+    "When you allow location access, Wattlyzer rounds your latitude and longitude to two decimal places before sending them to BrightSky for local weather. When your scheduling mode uses solar forecasts, Wattlyzer also sends those coordinates to forecast.solar.",
   "privacy.storage.title": "Local storage",
   "privacy.storage.body":
     "Your settings and cached API responses are stored locally in the browser to improve performance and reduce unnecessary API calls.",
   "privacy.sharing.title": "Data sharing",
   "privacy.sharing.body":
-    "We do not sell or distribute your personal data. External communication is limited to the solar and market APIs required to generate recommendations.",
+    "We do not sell your personal data. Solar forecast requests also include your roof angle, orientation and system capacity. Wattlyzer requests electricity prices from aWATTar without including your coordinates or roof settings.",
   "privacy.retention.title": "Retention",
   "privacy.retention.body":
     "Cached data remains on your device and can be cleared manually. No personal data is retained on Wattlyzer servers.",
