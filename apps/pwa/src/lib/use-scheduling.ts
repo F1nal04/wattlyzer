@@ -55,7 +55,8 @@ export function useScheduling(
   const needsSolarData = settings.bestSlotMode !== "price-only";
   const needsMarketData = settings.bestSlotMode !== "solar-only";
   const canSchedule = settings.solarPanels || settings.dynamicTariff;
-  const queriesEnabled = position !== null && canSchedule;
+  const solarEnabled = canSchedule && needsSolarData && position !== null;
+  const marketEnabled = canSchedule && needsMarketData;
 
   const solarQuery = useQuery({
     ...solarQueryOptions({
@@ -65,12 +66,12 @@ export function useScheduling(
       azimut: settings.azimut,
       kwh: settings.kwh,
     }),
-    enabled: queriesEnabled && needsSolarData,
+    enabled: solarEnabled,
   });
 
   const marketQuery = useQuery({
     ...marketQueryOptions(),
-    enabled: queriesEnabled && needsMarketData,
+    enabled: marketEnabled,
   });
 
   const solarData = needsSolarData ? (solarQuery.data ?? null) : null;
@@ -106,9 +107,8 @@ export function useScheduling(
   );
 
   const isLoading =
-    queriesEnabled &&
-    ((needsSolarData && solarQuery.isPending) ||
-      (needsMarketData && marketQuery.isPending));
+    (solarEnabled && solarQuery.isPending) ||
+    (marketEnabled && marketQuery.isPending);
   // Never surface a solar failure to a user with no panels — they do not use
   // that signal and the schedule no longer depends on it.
   const apiError =

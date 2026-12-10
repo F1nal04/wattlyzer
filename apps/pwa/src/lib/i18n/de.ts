@@ -58,16 +58,17 @@ export const de: Record<MessageKey, string> = {
   "status.nothingToSchedule.title": "Nichts zu planen.",
   "status.nothingToSchedule.body":
     "Wattlyzer braucht eine Solaranlage oder einen dynamischen Tarif. Ohne beides gibt es kein besseres Fenster zu finden.",
-  "status.locationNeeded.title": "Standort nötig.",
+  "status.locationNeeded.title": "Standort für die Solarprognose erforderlich",
   "status.locationNeeded.body":
-    "Erlaube die Standortfreigabe im Browser, damit die Prognose zu deinem Dach passt.",
+    "Erlaube den Standortzugriff, damit Wattlyzer die Solarproduktion in deiner Region schätzen kann.",
   "status.findingSky.title": "Suche deinen Himmel…",
   "status.findingSky.body":
     "Wattlyzer braucht deine aktuelle Position, um den lokalen Solarertrag zu schätzen.",
   "status.windowTooShort.title": "Fenster zu kurz.",
   "status.windowTooShort.body":
     "Das Suchfenster ({window} h) muss mindestens so lang sein wie die Laufzeit ({duration} h). Erweitere es in den Schnelleinstellungen.",
-  "status.loading.title": "Lese Sonne und Preise…",
+  "status.loading.title": "Daten werden geladen…",
+  "status.loading.priceOnly": "Lade die Marktpreise.",
   "status.loading.solarOnly": "Lade die Solarprognose.",
   "status.loading.solarAndPrices": "Lade die Solarprognose und die Marktpreise.",
   "status.forecastUnavailable.title": "Prognose nicht verfügbar.",

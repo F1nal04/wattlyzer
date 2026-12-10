@@ -95,62 +95,21 @@ export function calculatePowerGeneration(
     }))
     .sort((a, b) => a.timestamp - b.timestamp);
 
-  if (timestamps.length === 0) {
-    return 0;
-  }
+  const start = targetTime.getTime();
+  const end = start + HOUR_MS;
+  let hourlyProduction = 0;
+  for (let i = 1; i < timestamps.length; i++) {
+    const before = timestamps[i - 1];
+    const after = timestamps[i];
+    if (before.timestamp >= end) break;
+    if (before.dayKey !== after.dayKey) continue;
 
-  let closestBeforeIndex = -1;
-  let closestAfterIndex = -1;
-
-  for (let i = 0; i < timestamps.length; i++) {
-    if (timestamps[i].timestamp <= targetTime.getTime()) {
-      closestBeforeIndex = i;
-    }
-
-    if (
-      timestamps[i].timestamp > targetTime.getTime() &&
-      closestAfterIndex === -1
-    ) {
-      closestAfterIndex = i;
-      break;
+    const overlap = Math.min(end, after.timestamp) - Math.max(start, before.timestamp);
+    if (overlap > 0) {
+      const fraction = overlap / (after.timestamp - before.timestamp);
+      hourlyProduction += Math.max(0, after.value - before.value) * fraction;
     }
   }
-
-  if (closestBeforeIndex === -1) {
-    return 0;
-  }
-
-  let nextIndex = closestAfterIndex;
-  if (nextIndex === -1) {
-    for (let i = closestBeforeIndex + 1; i < timestamps.length; i++) {
-      if (timestamps[i].dayKey === timestamps[closestBeforeIndex].dayKey) {
-        nextIndex = i;
-        break;
-      }
-    }
-  }
-
-  if (nextIndex === -1 || nextIndex <= closestBeforeIndex) {
-    return 0;
-  }
-
-  if (timestamps[closestBeforeIndex].dayKey !== timestamps[nextIndex].dayKey) {
-    return 0;
-  }
-
-  const startValue = timestamps[closestBeforeIndex].value;
-  const endValue = timestamps[nextIndex].value;
-  const timeDiffHours =
-    (timestamps[nextIndex].timestamp -
-      timestamps[closestBeforeIndex].timestamp) /
-    (1000 * 60 * 60);
-
-  // For sub-hour brackets (sunrise/sunset samples) credit only the actual
-  // delta instead of extrapolating the short interval to a full hour
-  let hourlyProduction = Math.max(
-    0,
-    (endValue - startValue) / Math.max(timeDiffHours, 1),
-  );
   hourlyProduction *= 0.7;
 
   // Shading settings are wall-clock hours ("until 10:00"), so compare in
