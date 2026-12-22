@@ -17,11 +17,11 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@wattlyzer/i18n": "workspace:*",
     "@wattlyzer/legal": "workspace:*",
     "@wattlyzer/theme": "workspace:*",
-    "astro": "^7.4.14"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12"
